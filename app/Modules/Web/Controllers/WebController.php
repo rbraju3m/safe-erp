@@ -15,10 +15,8 @@ class WebController extends Controller
      */
 
     public function index()
-    {	
-        return view("Web::home.index",compact(
-        	''
-        ));
+    {
+        return view("Web::home.index");
     }
 
 
