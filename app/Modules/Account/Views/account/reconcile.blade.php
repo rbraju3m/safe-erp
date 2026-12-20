@@ -50,7 +50,7 @@
                             @endif
                         </div>
                         <div class="box-body table-responsive no-padding">
-                            <table class="table table-bordered table-striped">
+                            <table class="table table-bordered table-striped rec-checks">
                                 <thead>
                                 <tr>
                                     <th>Statement date</th>
@@ -64,10 +64,10 @@
                                 <tbody>
                                 @forelse ($checks as $c)
                                     <tr>
-                                        <td>{{ $c['row']->statement_date->format('d-M-Y') }}</td>
-                                        <td class="text-right">{{ $tk($c['row']->statement_balance) }}</td>
-                                        <td class="text-right">{{ $c['book'] === null ? 'before opening date' : $tk($c['book']) }}</td>
-                                        <td class="text-right">
+                                        <td data-label="Statement date">{{ $c['row']->statement_date->format('d-M-Y') }}</td>
+                                        <td data-label="Statement balance" class="text-right">{{ $tk($c['row']->statement_balance) }}</td>
+                                        <td data-label="Book balance" class="text-right">{{ $c['book'] === null ? 'before opening date' : $tk($c['book']) }}</td>
+                                        <td data-label="Difference" class="text-right rec-diff">
                                             @if ($c['difference'] === null)
                                                 -
                                             @elseif (abs($c['difference']) < 0.005)
@@ -77,9 +77,9 @@
                                                 <br><small class="text-muted">{{ $c['difference'] > 0 ? 'bank has more: money in not entered, or money out entered twice' : 'bank has less: money out not entered, or money in entered twice' }}</small>
                                             @endif
                                         </td>
-                                        <td>{{ $c['row']->note }}</td>
+                                        <td data-label="Note">{{ $c['row']->note }}</td>
                                         @if ($isAdmin)
-                                            <td>@include('backend.layout.post_button', ['action' => route('admin.account.reconcile.destroy', [$account->id, $c['row']->id]), 'confirm' => 'Remove this statement balance?', 'title' => 'Remove', 'class' => 'btn btn-xs btn-default', 'icon' => 'fa-times'])</td>
+                                            <td class="rec-actions">@include('backend.layout.post_button', ['action' => route('admin.account.reconcile.destroy', [$account->id, $c['row']->id]), 'confirm' => 'Remove this statement balance?', 'title' => 'Remove', 'class' => 'btn btn-xs btn-default', 'icon' => 'fa-times', 'label' => 'Remove'])</td>
                                         @endif
                                     </tr>
                                 @empty
@@ -139,7 +139,7 @@
                             </form>
                         </div>
                         <div class="box-body table-responsive no-padding">
-                            <table class="table table-condensed table-striped text-right">
+                            <table class="table table-condensed table-striped text-right rec-months">
                                 <thead>
                                 <tr>
                                     <th class="text-left">Month</th>
@@ -174,3 +174,27 @@
         </section>
     </div>
 @endsection
+
+@push('per_page_js')
+    <style>
+        @media (max-width: 767px) {
+            /* Statement checks: one card per check, so the difference is always on screen. */
+            .rec-checks, .rec-checks tbody, .rec-checks tr, .rec-checks td { display: block; width: 100%; }
+            .rec-checks thead { display: none; }
+            .rec-checks { border: 0; }
+            .rec-checks tr { border-bottom: 2px solid #ddd; padding: 6px 0; }
+            .table-responsive > .rec-checks > tbody > tr > td { white-space: normal; }
+            .rec-checks > tbody > tr > td { border: 0; padding: 3px 10px; text-align: right; overflow: hidden; }
+            .rec-checks td[data-label]::before { content: attr(data-label); float: left; font-weight: 600; color: #555; margin-right: 10px; }
+            .rec-checks td[data-label="Note"]:empty { display: none; }
+            .rec-checks td.rec-diff small { display: block; clear: both; }
+            .rec-checks td.rec-actions { text-align: left; }
+            .rec-checks td[colspan] { text-align: left; }
+            /* Months: four columns fit a phone. */
+            .rec-months { font-size: 12px; }
+            .rec-months > thead > tr > th { white-space: normal; vertical-align: bottom; }
+            .rec-months > thead > tr > th, .rec-months > tbody > tr > td { padding: 5px 6px; }
+            .rec-months .label { font-size: 9px; }
+        }
+    </style>
+@endpush
