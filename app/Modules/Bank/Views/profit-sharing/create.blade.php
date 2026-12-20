@@ -107,9 +107,9 @@
                    @endforeach
 
                    <div class="box-body">
-                       <div class="row table-responsive">
-                           <caption>Bank statement of year {{$input['year']}}</caption>
-                           <table class="table table-bordered table-responsive table-striped text-center">
+                       <div class="table-responsive profit-preview">
+                           <table class="table table-bordered table-striped text-center">
+                               <caption>Bank statement of year {{$input['year']}}</caption>
                                <tr>
                                    <th>Bank Profit</th>
                                    <th>Leaving Members' 50% Profit</th>
@@ -173,6 +173,16 @@
 @endsection
 
 @push('per_page_js')
+    <style>
+        /* Phones: let the preview's headings and names wrap, so the deposit and profit
+           columns stay on screen (Bootstrap's table-responsive keeps cells on one line). */
+        @media (max-width: 767px) {
+            .profit-preview > .table > tbody > tr > th,
+            .profit-preview > .table > tbody > tr > td { white-space: normal; font-size: 12px; padding: 5px; }
+            .profit-preview > .table > tbody > tr > td.text-right,
+            .profit-preview > .table > tbody > tr > td:last-child { white-space: nowrap; }
+        }
+    </style>
     <script>
         $(document).delegate('#year','change',function () {
             var url = $("#get_year_wise_profit_expense").attr('data-href');

@@ -282,7 +282,6 @@
                 <div class="box-header with-border">
                     <h3 class="box-title">{{ $series['yearly'] ? 'Yearly' : 'Monthly' }} summary</h3>
                 </div>
-                <span class="dash-swipe"><i class="fa fa-arrows-h"></i> Swipe the table sideways to see all columns.</span>
                 <div class="box-body table-responsive no-padding">
                     <table class="table table-bordered table-striped table-condensed text-right dash-summary">
                         <thead>
@@ -382,7 +381,6 @@
         .dash-sub td { font-weight: 600; border-top: 1px solid #ddd !important; }
         .dash-total th, .dash-total td { font-weight: 700; font-size: 15px; background: #f0f7ff; }
         .dash-summary td, .dash-summary th { white-space: nowrap; }
-        .dash-swipe { display: none; }
         .dash-members { display: flex; flex-wrap: wrap; }   /* long names don't break the grid */
         .dash-members:before, .dash-members:after { display: none; }
         @media (max-width: 767px) {
@@ -394,8 +392,7 @@
             .dash-statement .dash-indent { padding-left: 18px !important; }
             .dash-statement .text-right { white-space: nowrap; }
             .dash-total th, .dash-total td { font-size: 14px; }
-            /* The summary has 8 columns: it scrolls sideways with the period column pinned. */
-            .dash-swipe { display: block; padding: 6px 10px; font-size: 12px; color: var(--text-secondary); }
+            /* The summary has 8 columns: it scrolls sideways (safe.js adds the swipe note) with the period column pinned. */
             .dash-summary td, .dash-summary th { font-size: 12px; }
             .dash-summary tr > :first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #ddd; }
             .dash-summary tbody tr:nth-of-type(odd) > :first-child { background: #f9f9f9; }

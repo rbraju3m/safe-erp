@@ -1,6 +1,5 @@
 <?php
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Input;
 ?>
 <!-- /.box-header -->
 <div class="box-body">
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Input;
 			<div class="form-group">
 				{!! Form::label('title', 'File title', array('class' => 'col-form-label')) !!}
 				<span style="color: red">*</span> 
-				{!! Form::text('title',Input::old('title'),['id'=>'title','class' => 'form-control','Placeholder' => 'Enter File title']) !!}
+				{!! Form::text('title',old('title'),['id'=>'title','class' => 'form-control','Placeholder' => 'Enter File title']) !!}
 				<span style="color: red">{!! $errors->first('title') !!}</span>
 			</div>
 		</div>
@@ -26,7 +25,7 @@ use Illuminate\Support\Facades\Input;
 			<div class="form-group">  
 				{!! Form::label('Discription', 'Discription (If any)', array('class' => 'col-form-label')) !!}
 
-				{!! Form::textarea('discription',Input::old('discription'),['id'=>'discription','class' => 'form-control discription', 'title'=>'Enter discription', 'rows'=>'1']) !!}
+				{!! Form::textarea('discription',old('discription'),['id'=>'discription','class' => 'form-control discription', 'title'=>'Enter discription', 'rows'=>'1']) !!}
 				<span style="color: red">{!! $errors->first('discription') !!}</span>
 			</div>
 		</div>
@@ -36,7 +35,7 @@ use Illuminate\Support\Facades\Input;
 
 				{!!  Form::label('status', 'Status', array('class' => 'col-form-label')) !!} <span class="required" style="color: red"> *</span>
 
-				{!! Form::Select('status',array('active'=>'Active','inactive'=>'Inactive'),Input::old('status'),['id'=>'status', 'class'=>'form-control']) !!}
+				{!! Form::Select('status',array('active'=>'Active','inactive'=>'Inactive'),old('status'),['id'=>'status', 'class'=>'form-control']) !!}
 				<span style="color: red">{!! $errors->first('status') !!}</span>
 			</div>
 		</div>

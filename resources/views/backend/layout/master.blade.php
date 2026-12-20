@@ -25,6 +25,7 @@
 </div>
 
 @include('backend.layout.js')
+<script src="{{ asset('backend/js/safe.js') }}?v={{ filemtime(public_path('backend/js/safe.js')) }}"></script>
 @stack('per_page_js')
 </body>
 </html>

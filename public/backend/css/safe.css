@@ -69,7 +69,8 @@
 
 /* ---------- Wide tables scroll sideways instead of breaking the page ---------- */
 @media (max-width: 991px) {
-    .content .box-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    /* Only boxes with a table scroll; plain forms keep their layout (no 5px sideways wobble). */
+    .content .box-body:has(table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     /* List tables (DataTables) keep each cell on one line and scroll; text tables still wrap. */
     .content .box-body .dataTables_wrapper table th,
     .content .box-body .dataTables_wrapper table td { white-space: nowrap; }
@@ -125,4 +126,20 @@
     .guide-toc .nav-stacked { column-count: 2; column-gap: 0; }
     .guide-toc .nav-stacked > li { break-inside: avoid; margin: 0; }
     .guide-toc .nav-stacked > li > a { padding: 6px 10px; font-size: 13px; }
+}
+
+/* ---------- "Swipe sideways" note on anything wider than the screen ----------
+ * safe.js adds .safe-hscroll to a scrolling box (box body, .table-responsive, modal body)
+ * whose content is wider than it is. The note stays put while the table scrolls. */
+.safe-hscroll::before {
+    content: "\2194  Swipe sideways to see more";
+    display: block;
+    position: sticky;
+    left: 0;
+    width: 100%;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: #777;
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
 }

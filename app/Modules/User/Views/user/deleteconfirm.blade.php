@@ -22,7 +22,7 @@
               <h3 class="box-title">{{$pageTitle}}</h3>
             </div>
             <div class="box-body table-responsive no-padding">
-                <table class="table table-bordered table-striped text-center">
+                <table class="table table-bordered table-striped text-center settle-table">
                     <h1 class="text-center">{{ $hasHistory ? 'Settlement (member leaving)' : 'Delete confirmation' }}</h1>
                     <tr>
                         <th>Name</th>
@@ -81,7 +81,7 @@
                                     <label for="account_id">Pay out from</label>
                                     {!! Form::select('account_id', \App\Modules\Account\Models\Account::options(), null, ['id' => 'account_id', 'class' => 'form-control input-sm', 'placeholder' => 'Choose account', 'required' => true]) !!}
                                 @endif
-                                <button type="submit" style="border: 1px solid;padding: 2px 5px;margin-left: 5px;background-color: red;color: #0a0a0a">
+                                <button type="submit" class="btn btn-sm btn-danger">
                                     <i class="fa fa-sign-out"></i> {{ $hasHistory ? 'Settle & mark as left' : 'Delete' }}
                                 </button>
                             </form>
@@ -95,4 +95,21 @@
     </section>
   </div>
 @endsection
+
+@push('per_page_js')
+    <style>
+        /* A two-column summary: let every cell wrap so it fits a phone (Bootstrap's
+           table-responsive keeps cells on one line below 768px). */
+        .table-responsive > .settle-table > tbody > tr > th,
+        .table-responsive > .settle-table > tbody > tr > td { white-space: normal; vertical-align: middle; }
+        .settle-table th { width: 45%; }
+        .settle-table .form-inline .btn { margin-left: 5px; }
+        @media (max-width: 767px) {
+            .settle-table + h1, .box h1.text-center { font-size: 22px; }
+            .settle-table .form-inline label { display: block; }
+            .settle-table .form-inline .form-control { width: 100% !important; margin-bottom: 8px; }
+            .settle-table .form-inline .btn { margin-left: 0; width: 100%; }
+        }
+    </style>
+@endpush
 
