@@ -38,12 +38,15 @@ class DepositRequest extends FormRequest
             'payment_date' => 'required|date|before_or_equal:today',
             'status'       => 'required|in:active,inactive',
             'note'         => 'nullable|string',
+            // Required for new entries; an older record may stay unlinked (it's inside an opening balance).
+            'account_id'   => [$this->route('id') ? 'nullable' : 'required', 'integer', 'exists:accounts,id'],
         ];
     }
 
     public function messages()
     {
         return [
+            'account_id.required' => 'Choose the account the money went into or came out of.',
             'member_id.exists'             => 'Choose an active member.',
             'amount.numeric'               => 'Amount must be a number, e.g. 2000 or 2,000.',
             'payment_date.before_or_equal' => 'Payment date can\'t be in the future.',

@@ -28,6 +28,8 @@ Use Auth;
 
 class ProfitSharingController extends Controller
 {
+    /** Bank 'Profit' categories that count as profit to share. */
+    private const SHARED_INCOME = ['Bank Interest', 'Investment Return', 'Other Income'];
 
     /**
      * Display a listing of the resource.
@@ -104,11 +106,14 @@ class ProfitSharingController extends Controller
             ->pluck('name', 'id')
             ->all();
 
+        // Income that is profit: bank interest, investment returns, other income. Fee Income (fees the
+        // society keeps) is not profit. Payouts to leaving members are not running costs.
         $totalBankProfit = (float) Bank::where('status', 'active')->where('type', 'Profit')
+            ->whereIn('category', self::SHARED_INCOME)
             ->whereYear('ex_date', $year)->sum('amount');
         $totalBankExpense = (float) Bank::where('status', 'active')->where('type', 'Expense')
             ->whereYear('ex_date', $year)->sum('amount');
-        $otherExpense = (float) Expense::where('status', 'active')
+        $otherExpense = (float) Expense::where('status', 'active')->where('category', 'Operating')
             ->whereYear('ex_date', $year)->sum('amount');
         // Forfeited 50% profit of members who left this year: shared with the remaining members.
         $exitDeduction = MemberExit::deductionForYear($year);
@@ -164,6 +169,7 @@ class ProfitSharingController extends Controller
         $response['totalBankProfit'] = Bank::orderBy('id','desc')
                                         ->where('status','active')
                                         ->where('type','profit')
+                                        ->whereIn('category', self::SHARED_INCOME)
                                         ->whereYear('ex_date',$year)
                                         ->select('*')
                                         ->sum('amount');
@@ -176,6 +182,7 @@ class ProfitSharingController extends Controller
 
         $response['otherExpense'] = Expense::orderBy('id','desc')
                                     ->where('status','active')
+                                    ->where('category','Operating')
                                     ->whereYear('ex_date',$year)
                                     ->select('*')
                                     ->sum('amount');

@@ -11,6 +11,7 @@ class MemberExit extends Model {
 
     protected $table = 'member_exits';
     protected $fillable = [
+        'account_id',
         'member_id',
         'member_name',
         'mobile',
@@ -29,6 +30,10 @@ class MemberExit extends Model {
     ];
 
     // boot() function used to insert logged user_id at 'created_by' & 'updated_by'
+    public function account() {
+        return $this->belongsTo(\App\Modules\Account\Models\Account::class, 'account_id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

@@ -32,7 +32,7 @@ Local site: `http://safe.test`, served by nginx (`/etc/nginx/sites-available/saf
 
 ### Modular layout (`artem-schander/l5-modular`)
 
-The app is organized as self-contained modules under `app/Modules/{ModuleName}/`. Current modules: **Bank, Deposit, Expense, File, Gallery, User, Web**. Each module owns:
+The app is organized as self-contained modules under `app/Modules/{ModuleName}/`. Current modules: **Account, Bank, Deposit, Expense, File, Gallery, User, Web**. Each module owns:
 
 ```
 app/Modules/{Name}/
@@ -78,6 +78,10 @@ Two `User` classes exist: `app/User.php` (referenced by `config/auth.php`) and `
 
 - Local uploads: `public/uploads/{module}/` — image transforms via `intervention/image`.
 - Remote: `r2` disk (Cloudflare R2, S3-compatible) configured in `config/filesystems.php`. `spatie/laravel-backup` writes weekly backups to this disk (Sundays 02:00 via `App\Console\Kernel`).
+
+### Accounts and the ledger
+
+The Account module holds `accounts` (Bank / Cash / FDR, each with `opening_balance` at the end of `opening_date`) and `account_transfers`. Every money record (deposit, expense, bank entry, investment, member exit) has a nullable `account_id`; new entries must choose one (`resources/views/backend/layout/account_select.blade.php`). `App\Modules\Account\Services\Ledger` is the single definition of money in/out per account: balances, statements, unassigned-record checks and `netCash()` (the overall balance) all come from it, so add any new kind of money movement there. Categories: `expense.category` (Operating | Member Payout) and `bankprofitexpense.category` (`BankRequest::CATEGORIES`); profit sharing counts only Bank Interest, Investment Return and Other Income, and Operating expenses.
 
 ### Dashboard
 

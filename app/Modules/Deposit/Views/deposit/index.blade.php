@@ -5,6 +5,7 @@ use App\Modules\User\Models\User;
 @extends('backend.layout.master')
 
 @section('body')
+    @php $accountNames = \App\Modules\Account\Models\Account::pluck('name', 'id'); @endphp
 
     <div class="content-wrapper">
         <section class="content-header">
@@ -84,6 +85,7 @@ use App\Modules\User\Models\User;
                                             <td style="vertical-align: middle;" class="text-right" data-order="{{ $values->amount }}">{{ number_format($values->amount, 2) }}</td>
                                             <td style="vertical-align: middle;">
                                                 {{ $values->amount == 2100 ? 'Monthly With Due' : $values->type }}
+                                                <br><small class="text-muted">{{ $accountNames[$values->account_id] ?? 'No account' }}</small>
                                             </td>
                                             <td style="vertical-align: middle;">{{ $values->month }}-{{ $values->year }}</td>
                                             <td style="vertical-align: middle;">{{ $values->note }}</td>

@@ -448,11 +448,19 @@ class UserController extends Controller
                 return redirect()->route('admin.member.inactive');
             }
 
+            $accountId = (int) request('account_id');
+            if (!\App\Modules\Account\Models\Account::where('status', 'active')->whereKey($accountId)->exists()) {
+                DB::rollback();
+                Session::flash('danger', 'Choose the account the payout is paid from.');
+                return redirect()->route('admin.member.delete', $id);
+            }
+
             $s = $this->memberSettlement($id);
 
             // The dashboard subtracts profit_paid; the refunded deposits drop out of the active
             // totals; profit sharing gives deduction_amount to the remaining members this year.
             MemberExit::create([
+                'account_id'        => $accountId,
                 'member_id'         => $member->id,
                 'member_name'       => $member->name,
                 'mobile'            => $member->mobile,

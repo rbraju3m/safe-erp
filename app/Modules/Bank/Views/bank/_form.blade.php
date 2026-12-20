@@ -43,6 +43,29 @@
             </div>
         </div>
 
+        <div class="col-md-3">
+            <div class="form-group">
+                {!! Form::label('category', 'Category', ['class' => 'col-form-label']) !!}
+                <span style="color: red">*</span>
+                @php
+                    $cats = [];
+                    foreach (\App\Modules\Bank\Requests\BankRequest::CATEGORIES as $t => $list) { $cats[$t] = array_combine($list, $list); }
+                @endphp
+                {!! Form::select('category', $cats, old('category', $data->category ?? null), ['id'=>'category','class'=>'form-control']) !!}
+                <span style="color: red">{!! $errors->first('category') !!}</span>
+            </div>
+        </div>
+
+        <div class="col-md-3" id="project_box">
+            <div class="form-group">
+                {!! Form::label('project_id', 'Project (investment return only)', ['class' => 'col-form-label']) !!}
+                {!! Form::select('project_id', \App\Modules\Expense\Models\Project::orderBy('name')->pluck('name', 'id')->all(), old('project_id', $data->project_id ?? null), ['id'=>'project_id','class'=>'form-control','placeholder'=>'—']) !!}
+                <span style="color: red">{!! $errors->first('project_id') !!}</span>
+            </div>
+        </div>
+
+        @include('backend.layout.account_select')
+
         <div class="col-md-12">
             <div class="form-group">
                 {!! Form::label('note', 'Note (If any)', ['class' => 'col-form-label']) !!}
@@ -96,4 +119,28 @@
             reader.readAsDataURL(input.files[0]);
         }
     }
+</script>
+
+<script>
+    // Show only the categories that fit the chosen type, and the project box only for investment returns.
+    (function () {
+        var type = document.getElementById('type'), cat = document.getElementById('category'),
+            box = document.getElementById('project_box');
+        if (!type || !cat) return;
+        function sync() {
+            var groups = cat.getElementsByTagName('optgroup'), firstOk = null;
+            for (var i = 0; i < groups.length; i++) {
+                var ok = groups[i].label === type.value;
+                groups[i].style.display = ok ? '' : 'none';
+                groups[i].disabled = !ok;
+                if (ok && !firstOk) firstOk = groups[i].querySelector('option');
+            }
+            var sel = cat.options[cat.selectedIndex];
+            if ((!sel || sel.parentNode.disabled) && firstOk) cat.value = firstOk.value;
+            box.style.display = cat.value === 'Investment Return' ? '' : 'none';
+        }
+        type.addEventListener('change', sync);
+        cat.addEventListener('change', sync);
+        sync();
+    })();
 </script>

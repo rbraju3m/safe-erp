@@ -32,7 +32,7 @@ class BankController extends Controller
 
 
         // Get bank  data
-        $data = Bank::orderBy('id','desc')
+        $data = Bank::with('account', 'project')->orderBy('id','desc')
                 ->where('status','active')
                 ->select('*')
                 ->get();
@@ -174,7 +174,7 @@ class BankController extends Controller
         $Cancel = 'Cancel';
 
         // Get inactive bank records ordered by updated_at descending
-        $data = Bank::where('status', 'inactive')
+        $data = Bank::with('account', 'project')->where('status', 'inactive')
             ->orderBy('updated_at', 'desc')
             ->get();
 

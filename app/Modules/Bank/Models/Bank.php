@@ -12,6 +12,9 @@ class Bank extends Model {
 
     protected $table = 'bankprofitexpense';
     protected $fillable = [
+        'account_id',
+        'category',
+        'project_id',
         'name',
         'amount',
         'type',
@@ -32,6 +35,14 @@ class Bank extends Model {
 
     // TODO :: boot
     // boot() function used to insert logged user_id at 'created_by' & 'updated_by'
+    public function account() {
+        return $this->belongsTo(\App\Modules\Account\Models\Account::class, 'account_id');
+    }
+
+    public function project() {
+        return $this->belongsTo(\App\Modules\Expense\Models\Project::class, 'project_id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

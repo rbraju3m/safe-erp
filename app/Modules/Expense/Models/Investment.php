@@ -11,6 +11,7 @@ class Investment extends Model {
 
     protected $table = 'investments';
     protected $fillable = [
+        'account_id',
         'project_id',
         'name',
         'amount',
@@ -36,6 +37,10 @@ class Investment extends Model {
 
     // TODO :: boot
     // boot() function used to insert logged user_id at 'created_by' & 'updated_by'
+    public function account() {
+        return $this->belongsTo(\App\Modules\Account\Models\Account::class, 'account_id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

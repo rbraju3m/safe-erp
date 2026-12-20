@@ -38,6 +38,8 @@ class InvestmentRequest extends FormRequest
             'investment_date' => 'required|date',
             'status'          => 'required|in:active,inactive',
             'note'            => 'nullable|string',
+            // Required for new entries; an older record may stay unlinked (it's inside an opening balance).
+            'account_id'      => [$this->route('id') ? 'nullable' : 'required', 'integer', 'exists:accounts,id'],
             'image'           => 'nullable|image|max:5120',
         ];
     }
@@ -45,6 +47,7 @@ class InvestmentRequest extends FormRequest
     public function messages()
     {
         return [
+            'account_id.required' => 'Choose the account the money went into or came out of.',
             'amount.numeric' => 'Amount must be a number (e.g. 100000 or 1,00,000).',
             'image.max'      => 'Image size must be less than 5MB.',
         ];

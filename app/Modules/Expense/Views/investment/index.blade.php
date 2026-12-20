@@ -54,6 +54,7 @@ use App\Modules\User\Models\User;
                                         <th>First Date</th>
                                         <th>Last Date</th>
                                         <th class="text-right">Total Invested</th>
+                                        <th class="text-right">Returns Received</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -64,15 +65,17 @@ use App\Modules\User\Models\User;
                                             <td>{{ optional($pt['first'])->format('d-M-Y') }}</td>
                                             <td>{{ optional($pt['last'])->format('d-M-Y') }}</td>
                                             <td class="text-right">{{ number_format($pt['total'], 2) }}</td>
+                                            <td class="text-right">{{ number_format($pt['returns'], 2) }}</td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="5" class="text-danger">No investment records found!</td></tr>
+                                        <tr><td colspan="6" class="text-danger">No investment records found!</td></tr>
                                     @endforelse
                                     </tbody>
                                     <tfoot>
                                     <tr>
                                         <th colspan="4" class="text-right">Grand Total (subtracted from dashboard Net Cash)</th>
                                         <th class="text-right">{{ number_format($grandTotal, 2) }}</th>
+                                        <th class="text-right">{{ number_format($projectTotals->sum('returns'), 2) }}</th>
                                     </tr>
                                     </tfoot>
                                 </table>

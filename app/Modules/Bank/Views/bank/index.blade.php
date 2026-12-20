@@ -42,7 +42,7 @@
                                 <tr>
                                     <th>Sl No</th>
                                     <th style="background: rgb(126, 172, 206);">Name</th>
-                                    <th>Type</th>
+                                    <th>Type / Category / Account</th>
                                     <th>Amount</th>
                                     <th>Tr. Date</th>
                                     <th>Note</th>
@@ -63,7 +63,7 @@
                                             @endif
                                             <br>{{ $values->name }}
                                         </td>
-                                        <td style="vertical-align: middle;">{{ $values->type }}</td>
+                                        <td style="vertical-align: middle;">{{ $values->type }}<br><small>{{ $values->category }}@if ($values->project)<br>{{ $values->project->name }}@endif</small><br><small class="text-muted">{{ optional($values->account)->name ?? 'No account' }}</small></td>
                                         <td style="vertical-align: middle;" class="text-right" data-order="{{ $values->amount }}">{{ number_format($values->amount, 2) }}</td>
                                         <td style="vertical-align: middle;">{{ \Carbon\Carbon::parse($values->ex_date)->format('d-M-Y') }}</td>
                                         <td style="vertical-align: middle;">{{ $values->note }}</td>

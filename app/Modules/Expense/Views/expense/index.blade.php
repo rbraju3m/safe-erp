@@ -5,6 +5,7 @@ use App\Modules\User\Models\User;
 @extends('backend.layout.master')
 
 @section('body')
+    @php $accountNames = \App\Modules\Account\Models\Account::pluck('name', 'id'); @endphp
 
     <div class="content-wrapper">
         <section class="content-header">
@@ -66,6 +67,7 @@ use App\Modules\User\Models\User;
                                                 <img src="{{ asset('uploads/expense/' . $values->image_link) }}" style="width: 50px; height: 50px;" alt="Expense Image">
                                             </a>
                                             <br>{{ $values->name }}
+                                            <br><small>{{ $values->category }} &middot; <span class="text-muted">{{ $accountNames[$values->account_id] ?? 'No account' }}</span></small>
                                         </td>
                                         <td>{{ number_format($values->amount, 2) }}</td>
                                         <td>{{ $values->note }}</td>

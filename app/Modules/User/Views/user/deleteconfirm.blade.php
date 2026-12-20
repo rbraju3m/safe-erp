@@ -74,14 +74,17 @@
                     </tr>
                     <tr>
                         <td colspan="2">
-                            @include('backend.layout.post_button', [
-                                'action'  => route('admin.member.permanentDelete', $member->id),
-                                'confirm' => $hasHistory ? 'Settle this member and mark as left? Pay out '.number_format($grandTotal, 2).'.' : 'Delete this member completely?',
-                                'title'   => $hasHistory ? 'Settle & mark as left' : 'Delete',
-                                'style'   => 'border: 1px solid;padding: 2px 5px;margin-left: 5px;background-color: red;color: #0a0a0a',
-                                'icon'    => 'fa-sign-out',
-                                'label'   => $hasHistory ? 'Settle & mark as left' : 'Delete',
-                            ])
+                            <form method="POST" action="{{ route('admin.member.permanentDelete', $member->id) }}" class="form-inline"
+                                  onsubmit="return confirm({{ json_encode($hasHistory ? 'Settle this member and mark as left? Pay out '.number_format($grandTotal, 2).'.' : 'Delete this member completely?') }});">
+                                @csrf
+                                @if ($hasHistory)
+                                    <label for="account_id">Pay out from</label>
+                                    {!! Form::select('account_id', \App\Modules\Account\Models\Account::options(), null, ['id' => 'account_id', 'class' => 'form-control input-sm', 'placeholder' => 'Choose account', 'required' => true]) !!}
+                                @endif
+                                <button type="submit" style="border: 1px solid;padding: 2px 5px;margin-left: 5px;background-color: red;color: #0a0a0a">
+                                    <i class="fa fa-sign-out"></i> {{ $hasHistory ? 'Settle & mark as left' : 'Delete' }}
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 </table>

@@ -100,6 +100,10 @@ use Illuminate\Support\Facades\URL;
     </div>
 
     <div class="row">
+        @include('backend.layout.account_select', ['label' => 'Paid into account'])
+    </div>
+
+    <div class="row">
         <div class="col-md-9"></div>
         <div class="col-md-3">
             {!! Form::submit('Save changes', ['class' => 'btn btn-primary pull-right btn-sm font-10 m-t-15','data-placement'=>'top','data-content'=>'Click save changes button to save payment information']) !!}

@@ -11,6 +11,8 @@ class Expense extends Model {
 
     protected $table = 'expense';
     protected $fillable = [
+        'account_id',
+        'category',
         'name',
         'amount',
         'ex_date',
@@ -30,6 +32,10 @@ class Expense extends Model {
 
     // TODO :: boot
     // boot() function used to insert logged user_id at 'created_by' & 'updated_by'
+    public function account() {
+        return $this->belongsTo(\App\Modules\Account\Models\Account::class, 'account_id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

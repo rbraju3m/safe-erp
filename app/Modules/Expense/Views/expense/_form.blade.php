@@ -37,6 +37,17 @@ use Illuminate\Support\Facades\URL;
             </div>
         </div>
 
+        <div class="col-md-4">
+            <div class="form-group">
+                {!! Form::label('category', 'Category', ['class' => 'col-form-label']) !!}
+                <span style="color: red">*</span>
+                {!! Form::select('category', ['Operating' => 'Operating (running cost)', 'Member Payout' => 'Member Payout (paid to a member)'], old('category'), ['id'=>'category','class'=>'form-control']) !!}
+                <span style="color: red">{!! $errors->first('category') !!}</span>
+            </div>
+        </div>
+
+        @include('backend.layout.account_select', ['col' => 4])
+
         <div class="col-md-12">
             <div class="form-group">
                 {!! Form::label('note', 'Note (If any)', ['class'=>'col-form-label']) !!}

@@ -1,0 +1,5 @@
+<?php
+
+/**
+ *	Account Helper
+ */

@@ -47,6 +47,8 @@ use Illuminate\Support\Facades\URL;
             </div>
         </div>
 
+        @include('backend.layout.account_select', ['label' => 'Paid from account'])
+
         <div class="col-md-12">
             <div class="form-group">
                 {!! Form::label('note', 'Note (If any)', ['class'=>'col-form-label']) !!}

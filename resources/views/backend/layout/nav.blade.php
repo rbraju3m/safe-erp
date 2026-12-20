@@ -98,6 +98,21 @@
                 </ul>
             </li>
 
+            {{-- Accounts --}}
+            <li class="treeview {{ request()->routeIs('admin.account.*') || request()->routeIs('admin.transfer.*') ? 'menu-open active' : '' }}">
+                <a href="#">
+                    <i class="fa fa-bank"></i> <span>Accounts</span>
+                    <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                </a>
+                <ul class="treeview-menu">
+                    <li><a href="{{ route('admin.account.index') }}"><i class="fa fa-list-ol"></i> Accounts &amp; Balances</a></li>
+                    @if (Auth::user()->type == 'Admin')
+                        <li><a href="{{ route('admin.transfer.create') }}"><i class="fa fa-plus-circle"></i> Add Transfer</a></li>
+                    @endif
+                    <li><a href="{{ route('admin.transfer.index') }}"><i class="fa fa-exchange"></i> Transfers</a></li>
+                </ul>
+            </li>
+
             {{-- Bank --}}
             <li class="treeview {{ request()->routeIs('admin.bank.*') ? 'menu-open active' : '' }}">
                 <a href="#">

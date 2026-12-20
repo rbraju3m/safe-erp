@@ -30,8 +30,14 @@ class InvestmentController extends Controller
             ->get();
 
         // Project-wise totals of all active entries (a project can have many entries)
-        $projectTotals = $data->groupBy('project_id')->map(function ($rows) {
+        // Returns received: Bank Profit entries with category 'Investment Return', per project.
+        $returns = \App\Modules\Bank\Models\Bank::where('status', 'active')->where('type', 'Profit')
+            ->where('category', 'Investment Return')->groupBy('project_id')
+            ->select('project_id', DB::raw('SUM(amount) as total'))->pluck('total', 'project_id');
+
+        $projectTotals = $data->groupBy('project_id')->map(function ($rows) use ($returns) {
             return [
+                'returns' => (float) ($returns[$rows->first()->project_id] ?? 0),
                 'project' => optional($rows->first()->project)->name ?? 'Unknown project',
                 'entries' => $rows->count(),
                 'total'   => $rows->sum('amount'),

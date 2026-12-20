@@ -38,6 +38,7 @@
                                     <th>Profit Paid</th>
                                     <th>Registration Fee</th>
                                     <th>Paid Amount</th>
+                                    <th>Paid From</th>
                                     <th>Note</th>
                                     <th>Status</th>
                                 </tr>
@@ -54,11 +55,12 @@
                                         <td class="text-right">{{ number_format($row->profit_paid, 2) }}</td>
                                         <td class="text-right">{{ number_format($row->registration_fee, 2) }}</td>
                                         <td class="text-right">{{ is_null($row->paid_amount) ? '-' : number_format($row->paid_amount, 2) }}</td>
+                                        <td>{{ optional($row->account)->name ?? '-' }}</td>
                                         <td>{{ $row->note }}</td>
                                         <td>{{ ucfirst($row->status) }}</td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="11">No member has left yet.</td></tr>
+                                    <tr><td colspan="12">No member has left yet.</td></tr>
                                 @endforelse
                                 </tbody>
                             </table>
