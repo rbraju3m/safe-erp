@@ -282,6 +282,7 @@
                 <div class="box-header with-border">
                     <h3 class="box-title">{{ $series['yearly'] ? 'Yearly' : 'Monthly' }} summary</h3>
                 </div>
+                <span class="dash-swipe"><i class="fa fa-arrows-h"></i> Swipe the table sideways to see all columns.</span>
                 <div class="box-body table-responsive no-padding">
                     <table class="table table-bordered table-striped table-condensed text-right dash-summary">
                         <thead>
@@ -324,7 +325,7 @@
                     <h3 class="box-title">Active Members ({{ $totalMember }})</h3>
                 </div>
                 <div class="box-body">
-                    <div class="row">
+                    <div class="row dash-members">
                         @forelse ($allMember as $member)
                             <div class="col-md-2 col-sm-3 col-xs-6 text-center" style="margin-bottom:15px;">
                                 <a href="javascript:void(0)"
@@ -381,6 +382,30 @@
         .dash-sub td { font-weight: 600; border-top: 1px solid #ddd !important; }
         .dash-total th, .dash-total td { font-weight: 700; font-size: 15px; background: #f0f7ff; }
         .dash-summary td, .dash-summary th { white-space: nowrap; }
+        .dash-swipe { display: none; }
+        .dash-members { display: flex; flex-wrap: wrap; }   /* long names don't break the grid */
+        .dash-members:before, .dash-members:after { display: none; }
+        @media (max-width: 767px) {
+            /* Phones: the statement fits the screen (labels wrap, amounts stay whole and visible). */
+            .dash .table-responsive { border: 0; margin-bottom: 0; }
+            .dash .table-responsive > .dash-statement td:first-child,
+            .dash .table-responsive > .dash-statement th:first-child { white-space: normal; }
+            .dash-statement td, .dash-statement th { padding-left: 8px !important; padding-right: 8px !important; font-size: 13px; }
+            .dash-statement .dash-indent { padding-left: 18px !important; }
+            .dash-statement .text-right { white-space: nowrap; }
+            .dash-total th, .dash-total td { font-size: 14px; }
+            /* The summary has 8 columns: it scrolls sideways with the period column pinned. */
+            .dash-swipe { display: block; padding: 6px 10px; font-size: 12px; color: var(--text-secondary); }
+            .dash-summary td, .dash-summary th { font-size: 12px; }
+            .dash-summary tr > :first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #ddd; }
+            .dash-summary tbody tr:nth-of-type(odd) > :first-child { background: #f9f9f9; }
+            /* Tiles: narrower icon, more room for the amount. */
+            .dash .info-box { min-height: 70px; }
+            .dash .info-box-icon { width: 60px; height: 70px; line-height: 70px; font-size: 30px; }
+            .dash .info-box-content { margin-left: 60px; padding: 6px 10px; }
+            .dash .info-box-number { font-size: 16px; }
+            .dash-chart { height: 230px; }
+        }
     </style>
     <script src="{{ asset('backend/js/chartjs4/chart.umd.js') }}"></script>
     <script>
