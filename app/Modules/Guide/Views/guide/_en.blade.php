@@ -181,7 +181,7 @@
 <h2 id="other">Other menus</h2>
 <ul>
     <li><strong>{!! $go('admin.deposit.intotal', 'Calculate', [date('Y')]) !!}</strong>: one row per member for a year, with registration, each month, yearly/other and the member's total; Previous and Next move between years. Members who later left or became inactive are listed too, so the rows add up to the All Total.</li>
-    <li><strong>{!! $go('admin.gallery.folders', 'Gallery') !!}</strong>: photo folders. Any user can add photos; inactive photos can be restored.</li>
+    <li><strong>{!! $go('admin.gallery.folders', 'Gallery') !!}</strong>: photo folders. Any user can add photos. Only the person who added a photo, or an Admin, can edit it, make it inactive or restore it; only an Admin can delete it permanently.</li>
     <li><strong>{!! $go('admin.member.password.change.form', 'Change Password') !!}</strong>: change your own password. Do this after your first login.</li>
     <li><strong>Logout</strong>: sign out, especially on a shared computer.</li>
 </ul>

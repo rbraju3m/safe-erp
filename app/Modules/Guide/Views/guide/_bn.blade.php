@@ -181,7 +181,7 @@
 <h2 id="other">অন্যান্য মেনু</h2>
 <ul>
     <li><strong>{!! $go('admin.deposit.intotal', 'Calculate', [date('Y')]) !!}</strong>: এক বছরে প্রত্যেক সদস্যের এক সারি: রেজিস্ট্রেশন, প্রতি মাস, বার্ষিক/অন্যান্য ও সদস্যের মোট; Previous ও Next দিয়ে বছর বদলান। পরে চলে যাওয়া বা inactive সদস্যরাও তালিকায় থাকেন, তাই সারিগুলোর যোগফল All Total-এর সমান হয়।</li>
-    <li><strong>{!! $go('admin.gallery.folders', 'Gallery') !!}</strong>: ছবির ফোল্ডার। যেকোনো ব্যবহারকারী ছবি দিতে পারেন; inactive ছবি ফিরিয়ে আনা যায়।</li>
+    <li><strong>{!! $go('admin.gallery.folders', 'Gallery') !!}</strong>: ছবির ফোল্ডার। যেকোনো ব্যবহারকারী ছবি দিতে পারেন। যিনি ছবি দিয়েছেন তিনি অথবা অ্যাডমিন ছবিটি সম্পাদনা, inactive বা আবার active করতে পারেন; চিরতরে মুছতে পারেন শুধু অ্যাডমিন।</li>
     <li><strong>{!! $go('admin.member.password.change.form', 'Change Password') !!}</strong>: নিজের পাসওয়ার্ড বদলান। প্রথম লগইনের পরই এটি করুন।</li>
     <li><strong>Logout</strong>: বের হয়ে যান, বিশেষ করে অন্যের সাথে ব্যবহার করা কম্পিউটারে।</li>
 </ul>

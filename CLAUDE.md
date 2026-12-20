@@ -60,7 +60,7 @@ Models don't use Laravel's SoftDeletes trait. Instead every domain model has a `
 - `rollback($id)` → sets `status='active'`
 - `delete($id)` → hard-deletes the row and its uploaded image file
 
-These three are **POST** routes inside the module's `Route::middleware('admin')` group, as are `create`/`store`/`edit`/`update` for financial modules (Bank, Deposit, Expense, Investment, Member, profit sharing). In views, render them with `@include('backend.layout.post_button', [...])`, never as `<a href>` links. `admin` is `App\Http\Middleware\EnsureUserIsAdmin` (`users.type === 'Admin'`); hiding a button in Blade is not access control. File and Gallery are intentionally open to members.
+These three are **POST** routes inside the module's `Route::middleware('admin')` group, as are `create`/`store`/`edit`/`update` for financial modules (Bank, Deposit, Expense, Investment, Member, profit sharing). In views, render them with `@include('backend.layout.post_button', [...])`, never as `<a href>` links. `admin` is `App\Http\Middleware\EnsureUserIsAdmin` (`users.type === 'Admin'`); hiding a button in Blade is not access control. File and Gallery are intentionally open to members: anyone can add, but edit / inactive / restore are checked in the controller (the person who added it, or an Admin; `canChange()`), and their destroy / rollback / delete are POST too, with delete Admin-only.
 
 When adding queries against these models, always filter `where('status','active')` for live data.
 

@@ -15,6 +15,22 @@ use Intervention\Image\Facades\Image;
 class GalleryController extends Controller
 {
     /**
+     * The gallery is open to members, but only the person who added an image, or an Admin,
+     * may edit, make inactive or restore it. (Permanent delete is Admin only, in the routes.)
+     */
+    private function canChange(Gallery $gallery): bool
+    {
+        $user = Auth::user();
+        return $user->type === 'Admin' || (int) $gallery->created_by === (int) $user->id;
+    }
+
+    private function refuse()
+    {
+        Session::flash('danger', 'Only the person who added this image, or an Admin, can change it.');
+        return redirect()->route('admin.gallery.folders');
+    }
+
+    /**
      * Display a list of folders with image counts.
      */
     public function folderList()
@@ -121,6 +137,9 @@ class GalleryController extends Controller
         $ModuleTitle = "Gallery Management";
 
         $data = Gallery::findOrFail($id);
+        if (!$this->canChange($data)) {
+            return $this->refuse();
+        }
         $folders = Gallery::whereNotNull('folder')->distinct()->pluck('folder', 'folder');
 
         return view("Gallery::gallery.edit", compact('pageTitle', 'ModuleTitle', 'data', 'folders'));
@@ -132,6 +151,9 @@ class GalleryController extends Controller
     public function update(GalleryRequest $request, $id)
     {
         $gallery = Gallery::findOrFail($id);
+        if (!$this->canChange($gallery)) {
+            return $this->refuse();
+        }
         $input   = $request->validated();
 
         $folder = $request->folder === 'new_folder'
@@ -170,11 +192,9 @@ class GalleryController extends Controller
      */
     public function destroy($id)
     {
-        $gallery = Gallery::find($id);
-
-        if (!$gallery) {
-            Session::flash('danger', 'Gallery not found.');
-            return back();
+        $gallery = Gallery::findOrFail($id);
+        if (!$this->canChange($gallery)) {
+            return $this->refuse();
         }
 
         $gallery->update([
@@ -182,7 +202,7 @@ class GalleryController extends Controller
             'updated_by' => Auth::id(),
         ]);
 
-        Session::flash('warning', 'Gallery moved to inactive list!');
+        Session::flash('message', 'Image moved to the inactive list.');
         return redirect()->route('admin.gallery.inactive');
     }
 
@@ -208,6 +228,9 @@ class GalleryController extends Controller
     public function rollback($id)
     {
         $gallery = Gallery::findOrFail($id);
+        if (!$this->canChange($gallery)) {
+            return $this->refuse();
+        }
         $gallery->update([
             'status'     => 'active',
             'updated_by' => Auth::id(),

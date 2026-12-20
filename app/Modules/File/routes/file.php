@@ -25,7 +25,7 @@
 		'uses' => 'FileController@update'
 	]);
 
-	Route::get('admin-file-destroy/{id}',[
+	Route::post('admin-file-destroy/{id}',[
 		'as' => 'admin.file.destroy',
 		'uses' => 'FileController@destroy'
 	]);
@@ -35,12 +35,15 @@
 		'uses' => 'FileController@inactivelist'
 	]);
 
-	Route::get('admin-file-rollback/{id}',[
+	Route::post('admin-file-rollback/{id}',[
 		'as' => 'admin.file.rollback',
 		'uses' => 'FileController@rollback'
 	]);
 
-	Route::get('admin-file-delete/{id}',[
+	// Make inactive / restore change data, so they are POST (with the CSRF token); the
+	// controller lets only the person who added the file, or an Admin, do them.
+	// Permanent delete is Admin only.
+	Route::post('admin-file-delete/{id}',[
 		'as' => 'admin.file.delete',
 		'uses' => 'FileController@delete'
-	]);
+	])->middleware('admin');

@@ -104,11 +104,12 @@ height: 50px;" alt="User Image"><br>{{$name->name}}</td>
 <td style="vertical-align: middle;">
 
 @if (isset($Cancel) && $Cancel == 'Cancel')
-    <a title="ROLL BACK" target="new"  style="border: 1px solid;padding: 2px 5px;" href="{{ route('admin.file.rollback', $values->id) }}"  onclick="return confirm('Move to active file?')" ><i class="fa fa-repeat" aria-hidden="true"></i></a>
+@if (Auth::user()->type == 'Admin' || $values->created_by == Auth::user()->id)
+    @include('backend.layout.post_button', ['action' => route('admin.file.rollback', $values->id), 'confirm' => 'Move to active file?', 'title' => 'Roll back', 'class' => 'btn btn-xs btn-default', 'icon' => 'fa-repeat'])
+@endif
 
 @if (Auth::user()->type == 'Admin')
-
-<a title="PARMANENT DELETE" target="new"  style="border: 1px solid;padding: 2px 5px;" href="{{ route('admin.file.delete', $values->id) }}"  onclick="return confirm('Are you sure to parmanent delete?')" ><i class="fa fa-trash"></i></a>
+    @include('backend.layout.post_button', ['action' => route('admin.file.delete', $values->id), 'confirm' => 'Permanently delete this file?', 'title' => 'Permanent delete', 'class' => 'btn btn-xs btn-danger', 'icon' => 'fa-trash'])
 @endif
 
 @else
@@ -122,8 +123,7 @@ height: 50px;" alt="User Image"><br>{{$name->name}}</td>
   <a title="EDIT" target="new"  style="border: 1px solid;padding: 2px 5px;" href="{{ route('admin.file.edit', $values->id) }}" ><i class="fa fa-edit"></i></a>
 
 
-  <a title="Inactive" target="new"  style="border: 1px solid;padding: 2px 5px;" href="{{ route('admin.file.destroy', $values->id) }}"  onclick="return confirm('Are you sure to Inactive?')" ><i class="fa fa-ban" aria-hidden="true"></i>
-  </a>
+  @include('backend.layout.post_button', ['action' => route('admin.file.destroy', $values->id), 'confirm' => 'Move this file to the inactive list?', 'title' => 'Inactive', 'class' => 'btn btn-xs btn-warning', 'icon' => 'fa-ban'])
 @endif
 
 @endif

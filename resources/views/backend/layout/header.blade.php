@@ -45,15 +45,20 @@
 
                         <!-- Menu Footer-->
                         <li class="user-footer">
-                            <div class="pull-left">
-                                <a
-                                    class="btn btn-default btn-flat"
-                                    title="View Profile"
-                                    data-href="{{ route('admin.member.show', Auth::user()->id) }}"
-                                >
-                                    Profile
-                                </a>
-                            </div>
+                            {{-- The login's member record is users.user_id (not users.id). A login with
+                                 no member record (e.g. a standalone admin account) has no profile. --}}
+                            @if (Auth::user()->user_id)
+                                <div class="pull-left">
+                                    <a
+                                        href="#"
+                                        class="btn btn-default btn-flat js-view-profile"
+                                        title="View Profile"
+                                        data-href="{{ route('admin.member.show', Auth::user()->user_id) }}"
+                                    >
+                                        Profile
+                                    </a>
+                                </div>
+                            @endif
 
                             <div class="pull-right">
                                 <a

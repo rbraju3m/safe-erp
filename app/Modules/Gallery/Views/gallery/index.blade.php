@@ -75,19 +75,11 @@
                                 {{-- ACTIONS --}}
                                 <div class="gallery-actions text-center py-2 bg-light border-top">
                                     @if(isset($Cancel) && $Cancel == 'Cancel')
-                                        <a href="{{ route('admin.gallery.rollback', $values->id) }}"
-                                           class="btn btn-outline-warning btn-xs"
-                                           title="Restore"
-                                           data-bs-toggle="tooltip">
-                                            <i class="fa fa-repeat"></i>
-                                        </a>
+                                        @if(Auth::user()->type == 'Admin' || $values->created_by == Auth::user()->id)
+                                            @include('backend.layout.post_button', ['action' => route('admin.gallery.rollback', $values->id), 'confirm' => 'Restore this image?', 'title' => 'Restore', 'class' => 'btn btn-outline-warning btn-xs', 'icon' => 'fa-repeat'])
+                                        @endif
                                         @if(Auth::user()->type == 'Admin')
-                                            <a href="{{ route('admin.gallery.delete', $values->id) }}"
-                                               class="btn btn-outline-danger btn-xs"
-                                               title="Delete Permanently"
-                                               onclick="return confirm('Are you sure to permanently delete?')">
-                                                <i class="fa fa-trash"></i>
-                                            </a>
+                                            @include('backend.layout.post_button', ['action' => route('admin.gallery.delete', $values->id), 'confirm' => 'Permanently delete this image?', 'title' => 'Delete Permanently', 'class' => 'btn btn-outline-danger btn-xs', 'icon' => 'fa-trash'])
                                         @endif
                                     @else
                                         <a href="{{ url('uploads/file/download.php?nama='.url('uploads/gallery/'.$values->image_link)) }}"
@@ -101,12 +93,7 @@
                                                title="Edit">
                                                 <i class="fa fa-edit"></i>
                                             </a>
-                                            <a href="{{ route('admin.gallery.destroy', $values->id) }}"
-                                               class="btn btn-outline-danger btn-xs"
-                                               title="Move to Inactive"
-                                               onclick="return confirm('Are you sure to Inactive?')">
-                                                <i class="fa fa-ban"></i>
-                                            </a>
+                                            @include('backend.layout.post_button', ['action' => route('admin.gallery.destroy', $values->id), 'confirm' => 'Move this image to the inactive list?', 'title' => 'Move to Inactive', 'class' => 'btn btn-outline-danger btn-xs', 'icon' => 'fa-ban'])
                                         @endif
                                     @endif
                                 </div>

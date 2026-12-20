@@ -10,9 +10,11 @@ Route::prefix('admin-gallery')->name('admin.gallery.')->group(function () {
     Route::get('edit/{id}', 'GalleryController@edit')->name('edit');
     Route::patch('update/{id}', 'GalleryController@update')->name('update');
 
-    Route::get('destroy/{id}', 'GalleryController@destroy')->name('destroy');
+    // Changes to data are POST (with the CSRF token). Make inactive / restore: the person
+    // who added the image or an Admin (checked in the controller). Permanent delete: Admin only.
+    Route::post('destroy/{id}', 'GalleryController@destroy')->name('destroy');
     Route::get('inactive', 'GalleryController@inactivelist')->name('inactive');
-    Route::get('rollback/{id}', 'GalleryController@rollback')->name('rollback');
-    Route::get('delete/{id}', 'GalleryController@delete')->name('delete');
+    Route::post('rollback/{id}', 'GalleryController@rollback')->name('rollback');
+    Route::post('delete/{id}', 'GalleryController@delete')->middleware('admin')->name('delete');
 
 });

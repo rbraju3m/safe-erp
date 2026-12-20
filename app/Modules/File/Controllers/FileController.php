@@ -22,6 +22,22 @@ Use Auth;
 class FileController extends Controller
 {
     /**
+     * Files are open to members, but only the person who added a file, or an Admin, may
+     * edit, make inactive or restore it. (Permanent delete is Admin only, in the routes.)
+     */
+    private function canChange(MemberFile $file): bool
+    {
+        $user = Auth::user();
+        return $user->type === 'Admin' || (int) $file->created_by === (int) $user->id;
+    }
+
+    private function refuse()
+    {
+        Session::flash('danger', 'Only the person who added this file, or an Admin, can change it.');
+        return redirect('admin-file-index');
+    }
+
+    /**
      * @return bool
      */
     protected function isGetRequest(){
@@ -161,11 +177,11 @@ class FileController extends Controller
         $pageTitle = "Update File Information";
         $ModuleTitle = "File Information";
 
-        // Find file
-        $data = MemberFile::where('id', $id)
-                        ->select('*')
-                        ->first();
-        
+        $data = MemberFile::findOrFail($id);
+        if (!$this->canChange($data)) {
+            return $this->refuse();
+        }
+
         return view("File::file.edit", compact('pageTitle','ModuleTitle','data'));
     }
 
@@ -178,10 +194,10 @@ class FileController extends Controller
      */
     public function update(Requests\UpdateFileRequest $request, $id)
     {
-        // Find member
-        $MemberFile = MemberFile::where('id', $id)
-            ->select('*')
-            ->first();
+        $MemberFile = MemberFile::findOrFail($id);
+        if (!$this->canChange($MemberFile)) {
+            return $this->refuse();
+        }
 
         $input = $request->all();
 
@@ -246,6 +262,10 @@ class FileController extends Controller
      */
     public function destroy($id)
     {
+        if (!$this->canChange(MemberFile::findOrFail($id))) {
+            return $this->refuse();
+        }
+
         /* Transaction Start Here */
             DB::beginTransaction();
             try {
@@ -285,6 +305,10 @@ class FileController extends Controller
     }
 
     public function rollback($id){
+        if (!$this->canChange(MemberFile::findOrFail($id))) {
+            return $this->refuse();
+        }
+
         /* Transaction Start Here */
             DB::beginTransaction();
             try {
@@ -313,7 +337,7 @@ class FileController extends Controller
             DB::beginTransaction();
             try {
 
-                $data = MemberFile::where('id',$id)->first();
+                $data = MemberFile::findOrFail($id);
 
                 
                 if (File::exists(public_path().'/uploads/file/'.$data->file_link)) {
