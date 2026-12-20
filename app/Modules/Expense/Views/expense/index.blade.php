@@ -46,7 +46,7 @@ use App\Modules\User\Models\User;
                             <h3 class="box-title">{{ $pageTitle }}</h3>
                         </div>
                         <div class="box-body table-responsive no-padding">
-                            <table id="example1" class="table table-bordered table-striped text-center">
+                            <table id="example1" class="table table-bordered table-striped text-center table-cards">
                                 <thead>
                                 <tr>
                                     <th>Sl No</th>
@@ -61,17 +61,17 @@ use App\Modules\User\Models\User;
                                 <tbody>
                                 @forelse ($data as $index => $values)
                                     <tr>
-                                        <td>{{ $index + 1 }}</td>
-                                        <td>
+                                        <td class="card-hide">{{ $index + 1 }}</td>
+                                        <td class="card-head">
                                             <a href="{{ asset('uploads/expense/' . $values->image_link) }}" target="_blank" class="btn btn-primary btn-sm font-10" style="margin-top: 5px;">
                                                 <img src="{{ asset('uploads/expense/' . $values->image_link) }}" style="width: 50px; height: 50px;" alt="Expense Image">
                                             </a>
                                             <br>{{ $values->name }}
                                             <br><small>{{ $values->category }} &middot; <span class="text-muted">{{ $accountNames[$values->account_id] ?? 'No account' }}</span></small>
                                         </td>
-                                        <td>{{ number_format($values->amount, 2) }}</td>
-                                        <td>{{ $values->note }}</td>
-                                        <td>
+                                        <td data-label="Amount" class="card-strong">{{ number_format($values->amount, 2) }}</td>
+                                        <td data-label="Note">{{ $values->note }}</td>
+                                        <td data-label="Date">
                                             {{ $values->expense_time }}<br>
                                             {{ $values->expense_day }}<br>
                                             {{ $values->expense_date }}
@@ -80,7 +80,7 @@ use App\Modules\User\Models\User;
                                         @php
                                             $user = User::find($values->created_by);
                                         @endphp
-                                        <td>
+                                        <td data-label="Added by" class="card-text-only">
                                             @if ($user)
                                                 <img src="{{ asset('uploads/member/' . $user->image_link) }}" class="img-circle" style="width: 50px; height: 50px;" alt="User Image"><br>
                                                 {{ $user->name }}
@@ -89,14 +89,14 @@ use App\Modules\User\Models\User;
                                             @endif
                                         </td>
 
-                                        <td>
+                                        <td class="card-actions">
                                             @if (isset($Cancel) && $Cancel === 'Cancel')
                                                 @if (Auth::user()->type == 'Admin')
-                                                    @include('backend.layout.post_button', ['action' => route('admin.expense.rollback', $values->id), 'confirm' => 'Move to active expense?', 'title' => 'ROLL BACK', 'class' => 'btn btn-sm btn-warning', 'icon' => 'fa-repeat'])
+                                                    @include('backend.layout.post_button', ['action' => route('admin.expense.rollback', $values->id), 'confirm' => 'Move to active expense?', 'title' => 'Roll back', 'class' => 'btn btn-sm btn-warning', 'icon' => 'fa-repeat'])
                                                 @endif
 
                                                 @if (Auth::user()->type === 'Admin')
-                                                    @include('backend.layout.post_button', ['action' => route('admin.expense.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'Permanent Delete', 'class' => 'btn btn-sm btn-danger', 'icon' => 'fa-trash'])
+                                                    @include('backend.layout.post_button', ['action' => route('admin.expense.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'Permanent delete', 'class' => 'btn btn-sm btn-danger', 'icon' => 'fa-trash'])
                                                 @endif
                                             @else
                                                 @if (Auth::user()->type === 'Admin')

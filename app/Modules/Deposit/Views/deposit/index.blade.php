@@ -94,7 +94,7 @@ use App\Modules\User\Models\User;
                                                 {{ $values->payment_day }}<br>
                                                 Paid: {{ $values->payment_date ? date('d-m-Y', strtotime($values->payment_date)) : '' }}
                                             </td>
-                                            <td style="vertical-align: middle;" data-label="Added by" class="deposit-added-by">
+                                            <td style="vertical-align: middle;" data-label="Added by" class="card-text-only">
                                                 <img src="{{ URL::to('uploads/member/'.$values->created_image_link) }}" class="img-circle" style="width:50px;height:50px;" alt="User Image"><br>
                                                 {{ $values->created_name }}
                                             </td>
@@ -133,11 +133,3 @@ use App\Modules\User\Models\User;
     </div>
 @endsection
 
-@push('per_page_js')
-    <style>
-        /* Phones: the "Added by" photo is not needed in the card, the name is enough. */
-        @media (max-width: 767px) {
-            .table-cards td.deposit-added-by img, .table-cards td.deposit-added-by br { display: none; }
-        }
-    </style>
-@endpush

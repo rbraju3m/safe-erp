@@ -150,6 +150,7 @@
  *   td[data-label]   a "Label .... value" line (hidden when the cell is empty)
  *   td.card-strong   a line in larger bold type (e.g. the amount)
  *   td.card-hide     not shown on phones (e.g. Sl No)
+ *   td.card-text-only  a line without its pictures (e.g. "Added by" name, no photo)
  *   td.card-actions  the buttons; any button with a title shows that title as its text
  * Desktop keeps the normal table, and DataTables search and paging work either way. */
 @media (max-width: 767px) {
@@ -163,6 +164,8 @@
     .table-cards > tbody > tr > td[data-label]::before { content: attr(data-label); float: left; font-weight: 600; color: #555; margin-right: 12px; }
     .table-cards > tbody > tr > td[data-label]:empty { display: none; }
     .table-cards > tbody > tr > td.card-hide { display: none; }
+    .table-cards > tbody > tr > td.card-text-only img,
+    .table-cards > tbody > tr > td.card-text-only br { display: none; }
     .table-cards > tbody > tr > td.card-head { text-align: center; font-size: 15px; font-weight: 600; padding-bottom: 6px; }
     .table-cards > tbody > tr > td.card-strong { font-size: 16px; font-weight: 700; }
     .table-cards > tbody > tr > td.card-actions { text-align: center !important; padding-top: 8px; }
