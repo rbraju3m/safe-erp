@@ -18,7 +18,8 @@
             @if (!empty($unassigned))
                 <div class="alert alert-danger" style="font-size: 15px;">
                     <strong>Entries without an account</strong> (dated after the earliest opening date), so they are in no account balance:
-                    @foreach ($unassigned as $label => $n) {{ $label }}: {{ $n }}@if (!$loop->last), @endif @endforeach.
+                    {{-- Not $label: post_button below would pick it up as its button text. --}}
+                    @foreach ($unassigned as $kind => $n) {{ $kind }}: {{ $n }}@if (!$loop->last), @endif @endforeach.
                     Edit them and choose the account.
                 </div>
             @endif
@@ -26,7 +27,7 @@
             <div class="box">
                 <div class="box-header"><h3 class="box-title">{{ $pageTitle }}</h3></div>
                 <div class="box-body table-responsive no-padding">
-                    <table class="table table-bordered table-striped text-center">
+                    <table class="table table-bordered table-striped text-center table-cards">
                         <thead>
                         <tr>
                             <th>Account</th>
@@ -44,7 +45,7 @@
                         @foreach ($balances as $b)
                             @php $a = $b['account']; @endphp
                             <tr @if ($a->status !== 'active') style="opacity: .55;" @endif>
-                                <td style="vertical-align: middle;">
+                                <td style="vertical-align: middle;" class="card-head">
                                     <strong>{{ $a->name }}</strong>
                                     @if ($a->status !== 'active')<br><span class="label label-default">inactive</span>@endif
                                     @if ($check = $lastChecks[$a->id] ?? null)
@@ -54,18 +55,18 @@
                                         </small>
                                     @endif
                                 </td>
-                                <td style="vertical-align: middle;">{{ $a->type }}</td>
-                                <td style="vertical-align: middle;">{{ $a->bank_name }}@if ($a->account_no)<br>{{ $a->account_no }}@endif</td>
+                                <td style="vertical-align: middle;" data-label="Type">{{ $a->type }}</td>
+                                <td style="vertical-align: middle;" data-label="Bank / A/C no.">{{ $a->bank_name }}@if ($a->account_no)<br>{{ $a->account_no }}@endif</td>
                                 @if ($b['balance'] === null)
                                     <td colspan="5" style="vertical-align: middle;" class="text-muted">Opening balance not set yet</td>
                                 @else
-                                    <td class="text-right" style="vertical-align: middle;">{{ number_format($b['opening'], 2) }}</td>
-                                    <td style="vertical-align: middle;">{{ $a->opening_date->format('d-M-Y') }}</td>
-                                    <td class="text-right" style="vertical-align: middle;">{{ number_format($b['in'], 2) }}</td>
-                                    <td class="text-right" style="vertical-align: middle;">{{ number_format($b['out'], 2) }}</td>
-                                    <td class="text-right" style="vertical-align: middle;"><strong>{{ number_format($b['balance'], 2) }}</strong></td>
+                                    <td class="text-right" style="vertical-align: middle;" data-label="Opening balance">{{ number_format($b['opening'], 2) }}</td>
+                                    <td style="vertical-align: middle;" data-label="Opening date">{{ $a->opening_date->format('d-M-Y') }}</td>
+                                    <td class="text-right" style="vertical-align: middle;" data-label="Money in since">{{ number_format($b['in'], 2) }}</td>
+                                    <td class="text-right" style="vertical-align: middle;" data-label="Money out since">{{ number_format($b['out'], 2) }}</td>
+                                    <td class="text-right card-strong" style="vertical-align: middle;" data-label="Balance now"><strong>{{ number_format($b['balance'], 2) }}</strong></td>
                                 @endif
-                                <td style="vertical-align: middle;">
+                                <td style="vertical-align: middle;" class="card-actions">
                                     <a title="Statement" href="{{ route('admin.account.statement', $a->id) }}" class="btn btn-sm btn-info"><i class="fa fa-list"></i></a>
                                     <a title="Reconcile with a statement" href="{{ route('admin.account.reconcile', $a->id) }}" class="btn btn-sm btn-success"><i class="fa fa-check-square-o"></i></a>
                                     @if (Auth::user()->type == 'Admin')
@@ -81,18 +82,18 @@
                         @endforeach
                         </tbody>
                         <tfoot>
-                        <tr>
+                        <tr class="card-total">
                             <th colspan="7" class="text-right">Total of account balances</th>
                             <th class="text-right">{{ $allOpeningSet ? number_format($totalBalance, 2) : '—' }}</th>
                             <th></th>
                         </tr>
-                        <tr>
+                        <tr class="card-total">
                             <th colspan="7" class="text-right">Overall balance from all records (dashboard Net Cash)</th>
                             <th class="text-right">{{ number_format($netCash, 2) }}</th>
                             <th></th>
                         </tr>
                         @if ($allOpeningSet)
-                            <tr class="{{ abs($totalBalance - $netCash) < 0.005 ? 'success' : 'danger' }}">
+                            <tr class="card-total {{ abs($totalBalance - $netCash) < 0.005 ? 'success' : 'danger' }}">
                                 <th colspan="7" class="text-right">Difference (should be 0 once every record is entered and linked)</th>
                                 <th class="text-right">{{ number_format($totalBalance - $netCash, 2) }}</th>
                                 <th></th>

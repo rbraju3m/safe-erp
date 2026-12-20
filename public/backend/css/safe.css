@@ -152,6 +152,7 @@
  *   td.card-hide     not shown on phones (e.g. Sl No)
  *   td.card-text-only  a line without its pictures (e.g. "Added by" name, no photo)
  *   tfoot th[data-label]  a totals row becomes labelled lines under the cards
+ *   tfoot tr.card-total   a "label | amount" totals row stays on one line (empty cells hidden)
  *   td.card-actions  the buttons; any button with a title shows that title as its text
  * Desktop keeps the normal table, and DataTables search and paging work either way. */
 @media (max-width: 767px) {
@@ -166,7 +167,7 @@
     .content .box-body .dataTables_wrapper .table-cards > tbody > tr > td { white-space: normal; overflow-wrap: anywhere; }
     .table-cards > tbody > tr > td { border: 0 !important; padding: 3px 12px; text-align: right; overflow: hidden; }
     .table-cards > tbody > tr > td[data-label]::before { content: attr(data-label); float: left; font-weight: 600; color: #555; margin-right: 12px; }
-    .table-cards > tbody > tr > td[data-label]:empty { display: none; }
+    .table-cards > tbody > tr > td:empty { display: none; }
     .table-cards > tbody > tr > td.card-hide { display: none; }
     .table-cards > tbody > tr > td.card-text-only img,
     .table-cards > tbody > tr > td.card-text-only img + br { display: none; }
@@ -188,4 +189,8 @@
     .table-cards > tfoot > tr > th { border: 0 !important; padding: 3px 12px; text-align: right !important; white-space: normal !important; overflow: hidden; }
     .table-cards > tfoot > tr > th[colspan] { text-align: center !important; }
     .table-cards > tfoot > tr > th[data-label]::before { content: attr(data-label); float: left; color: #555; margin-right: 12px; }
+    .table-cards > tfoot > tr.card-total { display: flex !important; justify-content: space-between; align-items: baseline; border-top: 1px solid #ddd; }
+    .table-cards > tfoot > tr.card-total > th { text-align: left !important; flex: 1 1 auto; min-width: 0; }
+    .table-cards > tfoot > tr.card-total > th + th { text-align: right !important; white-space: nowrap !important; flex: 0 0 auto; overflow: visible; }
+    .table-cards > tfoot > tr > th:empty { display: none; }
 }
