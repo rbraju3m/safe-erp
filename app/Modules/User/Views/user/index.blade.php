@@ -40,7 +40,7 @@
                         </div>
 
                         <div class="box-body table-responsive no-padding">
-                            <table id="example1" class="table table-bordered table-striped text-center member-table">
+                            <table id="example1" class="table table-bordered table-striped text-center table-cards">
                                 <thead>
                                 <tr>
                                     <th>Sl No</th>
@@ -57,8 +57,8 @@
                                 <tbody>
                                 @forelse($data as $values)
                                     <tr>
-                                        <td class="member-sl">{{ $loop->iteration }}</td>
-                                        <td class="member-name">
+                                        <td class="card-hide">{{ $loop->iteration }}</td>
+                                        <td class="card-head">
                                             <a id="view_member_deposite" title="Member Total Deposite"
                                                data-href="{{ route('admin.member.show_deposit') }}"
                                                member_id="{{ $values->id }}">
@@ -88,7 +88,7 @@
                                             <span class="btn {{ $btnClass }}">{{ $values->type }}</span>
                                         </td>
 
-                                        <td class="member-actions" style="vertical-align: middle; text-align: center;">
+                                        <td class="card-actions" style="vertical-align: middle; text-align: center;">
 
                                             <!-- View Member -->
                                             <a title="View Member"
@@ -142,7 +142,7 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="8" class="member-empty">No member found</td></tr>
+                                    <tr><td colspan="8">No member found</td></tr>
                                 @endforelse
                                 </tbody>
                             </table>
@@ -172,25 +172,3 @@
     </div>
 @endsection
 
-@push('per_page_js')
-    <style>
-        /* Phones: one card per member instead of an 8-column table (search and paging still work). */
-        @media (max-width: 767px) {
-            .member-table, .member-table tbody { display: block; width: 100% !important; }
-            .member-table tr, .member-table td { display: block; width: auto !important; }
-            .member-table thead { display: none; }
-            .member-table { border: 0; }
-            .member-table > tbody > tr { border-bottom: 3px solid #ddd; padding: 8px 0 10px; background: #fff !important; }
-            .table-responsive > .member-table > tbody > tr > td { white-space: normal; }
-            .member-table > tbody > tr > td { border: 0 !important; padding: 3px 12px; text-align: right; overflow: hidden; }
-            .member-table td[data-label]::before { content: attr(data-label); float: left; font-weight: 600; color: #555; margin-right: 12px; }
-            .member-table td.member-sl { display: none; }
-            .member-table td.member-name { text-align: center; font-size: 15px; font-weight: 600; padding-bottom: 6px; }
-            .member-table td.member-actions { text-align: center !important; padding-top: 8px; }
-            .member-table td.member-actions .btn { margin: 2px 1px !important; }
-            /* The buttons are icons on desktop (with hover tips); spell out their names here. */
-            .member-table td.member-actions .btn[title]::after { content: " " attr(title); font-size: 12px; }
-            .member-table td.member-empty { text-align: center; }
-        }
-    </style>
-@endpush

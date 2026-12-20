@@ -143,3 +143,37 @@
     background: #fafafa;
     border-bottom: 1px solid #eee;
 }
+
+/* ---------- List tables as cards on phones ----------
+ * Add .table-cards to a list table; on phones each row becomes a card. Mark the cells:
+ *   td.card-head     centred heading (e.g. photo, name, mobile)
+ *   td[data-label]   a "Label .... value" line (hidden when the cell is empty)
+ *   td.card-strong   a line in larger bold type (e.g. the amount)
+ *   td.card-hide     not shown on phones (e.g. Sl No)
+ *   td.card-actions  the buttons; any button with a title shows that title as its text
+ * Desktop keeps the normal table, and DataTables search and paging work either way. */
+@media (max-width: 767px) {
+    .table-cards, .table-cards > tbody { display: block; width: 100% !important; }
+    .table-cards > tbody > tr, .table-cards > tbody > tr > td { display: block; width: auto !important; }
+    .table-cards > thead { display: none; }
+    .table-cards { border: 0; }
+    .table-cards > tbody > tr { border-bottom: 3px solid #ddd; padding: 8px 0 10px; background: #fff !important; }
+    .table-responsive > .table-cards > tbody > tr > td { white-space: normal; }
+    .table-cards > tbody > tr > td { border: 0 !important; padding: 3px 12px; text-align: right; overflow: hidden; }
+    .table-cards > tbody > tr > td[data-label]::before { content: attr(data-label); float: left; font-weight: 600; color: #555; margin-right: 12px; }
+    .table-cards > tbody > tr > td[data-label]:empty { display: none; }
+    .table-cards > tbody > tr > td.card-hide { display: none; }
+    .table-cards > tbody > tr > td.card-head { text-align: center; font-size: 15px; font-weight: 600; padding-bottom: 6px; }
+    .table-cards > tbody > tr > td.card-strong { font-size: 16px; font-weight: 700; }
+    .table-cards > tbody > tr > td.card-actions { text-align: center !important; padding-top: 8px; }
+    .table-cards > tbody > tr > td.card-actions .btn,
+    .table-cards > tbody > tr > td.card-actions a,
+    .table-cards > tbody > tr > td.card-actions button { margin: 2px 1px !important; }
+    .table-cards > tbody > tr > td.card-actions a:not(.btn),
+    .table-cards > tbody > tr > td.card-actions button:not(.btn) {
+        display: inline-block; padding: 5px 10px !important; border: 1px solid #3c8dbc !important; border-radius: 3px;
+    }
+    .table-cards > tbody > tr > td.card-actions a[title]::after,
+    .table-cards > tbody > tr > td.card-actions button[title]::after { content: " " attr(title); font-size: 12px; }
+    .table-cards > tbody > tr > td[colspan] { text-align: center; }
+}

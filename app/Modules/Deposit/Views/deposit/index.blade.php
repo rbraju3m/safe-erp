@@ -58,7 +58,7 @@ use App\Modules\User\Models\User;
                         </div>
                         <!-- /.box-header -->
                         <div class="box-body table-responsive no-padding">
-                            <table id="example1" class="table table-bordered table-striped text-center">
+                            <table id="example1" class="table table-bordered table-striped text-center table-cards">
                                 <thead>
                                 <tr>
                                     <th>Sl No</th>
@@ -77,39 +77,39 @@ use App\Modules\User\Models\User;
                                     @php $total_rows = 1; @endphp
                                     @foreach($data as $values)
                                         <tr>
-                                            <td style="vertical-align: middle;">{{ $total_rows }}</td>
-                                            <td style="vertical-align: middle;">
+                                            <td style="vertical-align: middle;" class="card-hide">{{ $total_rows }}</td>
+                                            <td style="vertical-align: middle;" class="card-head">
                                                 <img src="{{ URL::to('uploads/member/'.$values->image_link) }}" class="img-circle" style="width:50px;height:50px;" alt="User Image"><br>
                                                 {{ $values->name }}<br>{{ $values->mobile }}
                                             </td>
-                                            <td style="vertical-align: middle;" class="text-right" data-order="{{ $values->amount }}">{{ number_format($values->amount, 2) }}</td>
-                                            <td style="vertical-align: middle;">
+                                            <td style="vertical-align: middle;" class="text-right card-strong" data-label="Amount" data-order="{{ $values->amount }}">{{ number_format($values->amount, 2) }}</td>
+                                            <td style="vertical-align: middle;" data-label="Type">
                                                 {{ $values->amount == 2100 ? 'Monthly With Due' : $values->type }}
                                                 <br><small class="text-muted">{{ $accountNames[$values->account_id] ?? 'No account' }}</small>
                                             </td>
-                                            <td style="vertical-align: middle;">{{ $values->month }}-{{ $values->year }}</td>
-                                            <td style="vertical-align: middle;">{{ $values->note }}</td>
-                                            <td style="vertical-align: middle;">
+                                            <td style="vertical-align: middle;" data-label="For">{{ $values->month }}-{{ $values->year }}</td>
+                                            <td style="vertical-align: middle;" data-label="Note">{{ $values->note }}</td>
+                                            <td style="vertical-align: middle;" data-label="Payment">
                                                 {{ $values->payment_time }}<br>
                                                 {{ $values->payment_day }}<br>
                                                 Paid: {{ $values->payment_date ? date('d-m-Y', strtotime($values->payment_date)) : '' }}
                                             </td>
-                                            <td style="vertical-align: middle;">
+                                            <td style="vertical-align: middle;" data-label="Added by" class="deposit-added-by">
                                                 <img src="{{ URL::to('uploads/member/'.$values->created_image_link) }}" class="img-circle" style="width:50px;height:50px;" alt="User Image"><br>
                                                 {{ $values->created_name }}
                                             </td>
-                                            <td style="vertical-align: middle;">
+                                            <td style="vertical-align: middle;" class="card-actions">
                                                 @if (isset($Cancel) && $Cancel == 'Cancel')
                                                     @if (Auth::user()->type == 'Admin')
-                                                        @include('backend.layout.post_button', ['action' => route('admin.deposit.rollback', $values->id), 'confirm' => 'Move to active deposit?', 'title' => 'ROLL BACK', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-repeat'])
+                                                        @include('backend.layout.post_button', ['action' => route('admin.deposit.rollback', $values->id), 'confirm' => 'Move to active deposit?', 'title' => 'Roll back', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-repeat'])
                                                     @endif
 
                                                     @if (Auth::user()->type == 'Admin')
-                                                        @include('backend.layout.post_button', ['action' => route('admin.deposit.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'PERMANENT DELETE', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-trash'])
+                                                        @include('backend.layout.post_button', ['action' => route('admin.deposit.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'Permanent delete', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-trash'])
                                                     @endif
                                                 @else
                                                     @if (Auth::user()->type == 'Admin')
-                                                        <a title="EDIT" href="{{ route('admin.deposit.edit', $values->id) }}" style="border:1px solid;padding:2px 5px;"><i class="fa fa-edit"></i></a>
+                                                        <a title="Edit" href="{{ route('admin.deposit.edit', $values->id) }}" style="border:1px solid;padding:2px 5px;"><i class="fa fa-edit"></i></a>
                                                         @include('backend.layout.post_button', ['action' => route('admin.deposit.destroy', $values->id), 'confirm' => 'Are you sure to Inactive?', 'title' => 'Inactive', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-ban'])
                                                     @endif
                                                 @endif
@@ -132,3 +132,12 @@ use App\Modules\User\Models\User;
         </section>
     </div>
 @endsection
+
+@push('per_page_js')
+    <style>
+        /* Phones: the "Added by" photo is not needed in the card, the name is enough. */
+        @media (max-width: 767px) {
+            .table-cards td.deposit-added-by img, .table-cards td.deposit-added-by br { display: none; }
+        }
+    </style>
+@endpush
