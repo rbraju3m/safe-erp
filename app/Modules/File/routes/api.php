@@ -2,6 +2,6 @@
 
 Route::group(['module' => 'File', 'middleware' => ['api'], 'namespace' => 'App\Modules\File\Controllers'], function() {
 
-    Route::resource('File', 'FileController');
+    // No API routes. File routes live in web.php behind ['web','auth'].
 
 });

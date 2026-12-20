@@ -4,7 +4,7 @@ namespace App\Modules\Deposit\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
-use App\Modules\Deposite\Models\Deposit;
+use App\Modules\Deposit\Models\Deposit;
 
 
 class DepositRequest extends FormRequest

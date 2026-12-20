@@ -371,7 +371,7 @@ color: #000;" type="button" class="close" data-dismiss="modal" aria-label="Close
 {{--                                   data-id="{{ $member->id }}"--}}
                                 >
                                     <img src="{{ asset('uploads/member/'.$member->image_link) }}"
-                                         onerror="this.src='{{ asset('uploads/member/default.png') }}'"
+                                         onerror="this.onerror=null;this.src='{{ asset('uploads/member/default.png') }}'"
                                          class="img-circle"
                                          style="width:60px;height:60px;">
                                     <p style="margin-top:8px;font-weight:600;color:#333;">{{ $member->name }}</p>

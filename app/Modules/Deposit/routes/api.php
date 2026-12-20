@@ -1,7 +1,7 @@
 <?php
 
-Route::group(['module' => 'Deposit', 'middleware' => ['api'], 'namespace' => 'App\Modules\Deposite\Controllers'], function() {
+Route::group(['module' => 'Deposit', 'middleware' => ['api'], 'namespace' => 'App\Modules\Deposit\Controllers'], function() {
 
-    Route::resource('Deposit', 'DepositController');
+    // No API routes. Deposit routes live in deposit.php behind ['web','auth'].
 
 });

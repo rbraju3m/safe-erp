@@ -1,7 +1,7 @@
 <?php
 
-Route::group(['module' => 'Expense', 'middleware' => ['api'], 'namespace' => 'App\Modules\Expense\Controllers'], function() {
+Route::group(['module' => 'Bank', 'middleware' => ['api'], 'namespace' => 'App\Modules\Bank\Controllers'], function() {
 
-    Route::resource('Expense', 'ExpenseController');
+    // No API routes. Bank routes live in web.php behind ['web','auth'].
 
 });
