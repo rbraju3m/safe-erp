@@ -58,7 +58,7 @@ use App\Modules\User\Models\User;
             </div>
             <!-- /.box-header -->
             <div class="box-body table-responsive no-padding">
-              <table id="example1" class="table table-bordered table-striped text-center">
+              <table id="example1" class="table table-bordered table-striped text-center table-cards">
                 <thead>
 
                 <tr>
@@ -83,22 +83,22 @@ use App\Modules\User\Models\User;
 
 
                        <tr>
-                        <td style="vertical-align: middle;"><?=$total_rows?></td>
-                        <td style="vertical-align: middle;">{{ $values->profit_year }}</td>
-                        <td style="vertical-align: middle;">{{ number_format($values->net_amount,2) }}</td>
-                        <td style="vertical-align: middle;">{{ number_format($values->bank_profit,2) }}</td>
-                        <td style="vertical-align: middle;">{{ number_format($values->bank_expense,2) }}</td>
-                        <td style="vertical-align: middle;">{{ number_format($values->other_expense,2) }}</td>
-                        <td style="vertical-align: middle;">{{ number_format($values->net_profit,2) }}</td>
-                        <td style="vertical-align: middle;">{{ number_format($values->total_profit_member,2) }}</td>
+                        <td style="vertical-align: middle;" class="card-hide"><?=$total_rows?></td>
+                        <td style="vertical-align: middle;" class="card-head">{{ $values->profit_year }}</td>
+                        <td style="vertical-align: middle;" data-label="Net amount">{{ number_format($values->net_amount,2) }}</td>
+                        <td style="vertical-align: middle;" data-label="Bank profit">{{ number_format($values->bank_profit,2) }}</td>
+                        <td style="vertical-align: middle;" data-label="Bank expense">{{ number_format($values->bank_expense,2) }}</td>
+                        <td style="vertical-align: middle;" data-label="Other expense">{{ number_format($values->other_expense,2) }}</td>
+                        <td style="vertical-align: middle;" class="card-strong" data-label="Net profit">{{ number_format($values->net_profit,2) }}</td>
+                        <td style="vertical-align: middle;" data-label="Members sharing">{{ number_format($values->total_profit_member) }}</td>
                            <?php
                            $name = User::where('id', $values->created_by)
                                ->select('name','image_link')
                                ->first();
                            ?>
-                           <td style="vertical-align: middle;"><img src="{{URL::to('')}}/uploads/member/{{$name->image_link}}" class="img-circle" style="width: 50px;
+                           <td style="vertical-align: middle;" data-label="Added by" class="card-text-only"><img src="{{URL::to('')}}/uploads/member/{{$name->image_link}}" class="img-circle" style="width: 50px;
 height: 50px;" alt="User Image"><br>{{$name->name}}</td>
-                           <td>
+                           <td class="card-actions">
                                <a data-href="{{route('profit_details')}}"  id="profit-details-route" style="display: none"></a>
                                <button class="btn btn-primary" profit-id="{{$values->id}}" id="profit-details">Details</button>
                            </td>
