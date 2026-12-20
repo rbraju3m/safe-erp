@@ -26,7 +26,7 @@
                         </div>
 
                         <div class="box-body table-responsive no-padding">
-                            <table id="example1" class="table table-bordered table-striped text-center">
+                            <table id="example1" class="table table-bordered table-striped text-center table-cards">
                                 <thead>
                                 <tr>
                                     <th>Sl No</th>
@@ -46,18 +46,18 @@
                                 <tbody>
                                 @forelse($data as $row)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $row->member_name }}<br>{{ $row->mobile }}</td>
-                                        <td>{{ \Carbon\Carbon::parse($row->exit_date)->format('d-m-Y') }}</td>
-                                        <td class="text-right">{{ is_null($row->total_deposit) ? '-' : number_format($row->total_deposit, 2) }}</td>
-                                        <td class="text-right">{{ number_format($row->total_profit, 2) }}</td>
-                                        <td class="text-right">{{ number_format($row->deduction_amount, 2) }}</td>
-                                        <td class="text-right">{{ number_format($row->profit_paid, 2) }}</td>
-                                        <td class="text-right">{{ number_format($row->registration_fee, 2) }}</td>
-                                        <td class="text-right">{{ is_null($row->paid_amount) ? '-' : number_format($row->paid_amount, 2) }}</td>
-                                        <td>{{ optional($row->account)->name ?? '-' }}</td>
-                                        <td>{{ $row->note }}</td>
-                                        <td>{{ ucfirst($row->status) }}</td>
+                                        <td class="card-hide">{{ $loop->iteration }}</td>
+                                        <td class="card-head">{{ $row->member_name }}<br>{{ $row->mobile }}</td>
+                                        <td data-label="Exit date">{{ \Carbon\Carbon::parse($row->exit_date)->format('d-m-Y') }}</td>
+                                        <td class="text-right" data-label="Total deposit">{{ is_null($row->total_deposit) ? '-' : number_format($row->total_deposit, 2) }}</td>
+                                        <td class="text-right" data-label="Total profit">{{ number_format($row->total_profit, 2) }}</td>
+                                        <td class="text-right" data-label="Deduction (50%)">{{ number_format($row->deduction_amount, 2) }}</td>
+                                        <td class="text-right" data-label="Profit paid">{{ number_format($row->profit_paid, 2) }}</td>
+                                        <td class="text-right" data-label="Registration fee">{{ number_format($row->registration_fee, 2) }}</td>
+                                        <td class="text-right card-strong" data-label="Paid amount">{{ is_null($row->paid_amount) ? '-' : number_format($row->paid_amount, 2) }}</td>
+                                        <td data-label="Paid from">{{ optional($row->account)->name ?? '-' }}</td>
+                                        <td data-label="Note">{{ $row->note }}</td>
+                                        <td data-label="Status">{{ ucfirst($row->status) }}</td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="12">No member has left yet.</td></tr>
