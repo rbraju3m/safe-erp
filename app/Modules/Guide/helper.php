@@ -1,0 +1,5 @@
+<?php
+
+/**
+ *	Guide Helper
+ */

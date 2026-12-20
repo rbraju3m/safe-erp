@@ -32,7 +32,7 @@ Local site: `http://safe.test`, served by nginx (`/etc/nginx/sites-available/saf
 
 ### Modular layout (`artem-schander/l5-modular`)
 
-The app is organized as self-contained modules under `app/Modules/{ModuleName}/`. Current modules: **Account, Bank, Deposit, Expense, File, Gallery, User, Web**. Each module owns:
+The app is organized as self-contained modules under `app/Modules/{ModuleName}/`. Current modules: **Account, Bank, Deposit, Expense, File, Gallery, Guide, User, Web**. Guide is the Admin-only in-app user guide (`admin.guide.index`, `?lang=en|bn`, remembered in the session). It has an English (`guide/_en.blade.php`) and a Bangla (`guide/_bn.blade.php`) version with the same section ids; when a screen or workflow changes, update both. Each module owns:
 
 ```
 app/Modules/{Name}/
@@ -93,5 +93,6 @@ The Account module holds `accounts` (Bank / Cash / FDR, each with `opening_balan
 - Use `View::make("{Module}::…")` namespaced view references, never raw paths.
 - Route files inside a module must be `include`d from that module's `routes/web.php` group so middleware and namespace apply.
 - Wrap create/update/destroy DB writes in `DB::beginTransaction()` / `commit` / `rollback` and use `Session::flash('message'|'danger', …)` for user feedback — this matches every existing controller.
+- Layout: `body.fixed` keeps the header and left menu in place while the page scrolls (AdminLTE + slimScroll). Site-wide fixes for that and for phone screens (header title, page buttons, sideways-scrolling tables, inline forms, Select2) live in `public/backend/css/safe.css`, loaded after AdminLTE by `master.blade.php`; put new layout or mobile CSS there rather than in `AdminLTE.css`. Check new screens at about 390 px wide.
 - Image fallbacks: an `<img onerror>` that swaps in a default image must start with `this.onerror=null;`. Without it, a missing default makes the browser retry forever and the page never finishes loading.
 - Image uploads: use `Image::make($file)->resize(600, 400)->save(public_path('uploads/{module}/'.$name))`, delete the previous file on update.

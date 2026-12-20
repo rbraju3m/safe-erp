@@ -5,11 +5,12 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>SAFE | @yield('title', 'Dashboard')</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
     @include('backend.layout.css')
+    <link rel="stylesheet" href="{{ asset('backend/css/safe.css') }}?v={{ filemtime(public_path('backend/css/safe.css')) }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
 </head>
-<body class="hold-transition skin-blue sidebar-mini @yield('body-class')">
+<body class="hold-transition skin-blue fixed sidebar-mini @yield('body-class')">
 <div class="wrapper">
 
     @include('backend.layout.header')

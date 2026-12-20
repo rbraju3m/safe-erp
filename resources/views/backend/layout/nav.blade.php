@@ -165,6 +165,15 @@
                 </ul>
             </li>
 
+            {{-- User Guide (Admin) --}}
+            @if (Auth::user()->type == 'Admin')
+                <li class="{{ request()->routeIs('admin.guide.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.guide.index') }}">
+                        <i class="fa fa-book"></i> <span>User Guide</span>
+                    </a>
+                </li>
+            @endif
+
             {{-- Change Password --}}
             <li class="{{ request()->routeIs('admin.member.password.change.form') ? 'active' : '' }}">
                 <a href="{{ route('admin.member.password.change.form') }}">

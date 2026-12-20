@@ -1,0 +1,128 @@
+/*
+ * SAFE layout fixes, loaded after AdminLTE.
+ * - Fixed layout: header and left menu stay put while the page scrolls (body.fixed).
+ * - Mobile: header title, page buttons, wide tables, filters and forms fit a phone screen.
+ */
+
+/* ---------- Fixed left menu ---------- */
+.fixed .main-sidebar { position: fixed; }
+/* AdminLTE scrolls the menu itself (slimScroll) when it is taller than the screen. */
+.fixed .sidebar { overflow-x: hidden; }
+
+/* ---------- Header title ---------- */
+.main-header .step_text {
+    display: inline-block;
+    line-height: 50px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
+}
+@media (max-width: 1199px) {
+    .main-header .step_text { font-size: 20px; max-width: calc(100% - 200px); }
+}
+@media (max-width: 991px) {
+    .main-header .step_text { font-size: 15px; }
+}
+@media (max-width: 767px) {
+    /* The logo bar above already says SAFE; keep the navbar to one line. */
+    .main-header .step_text { font-size: 12px; max-width: calc(100% - 110px); color: #c1ff14; }
+    .main-header .navbar-custom-menu { margin-top: 0; }
+}
+@media (max-width: 400px) {
+    .main-header .step_text { display: none; }
+}
+
+/* ---------- Page header and its buttons ---------- */
+@media (max-width: 767px) {
+    .content-header { padding: 10px 10px 0; }
+    .content-header > h1 { font-size: 18px !important; }
+    .content-header > .breadcrumb { display: none; }               /* Home > ... trail */
+    .content-header > .breadcrumb.breadcrumbbutton {             /* Back / Add / Inactive buttons */
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 6px;
+        position: static;
+        float: none;
+        margin: 10px 0 0;
+        padding: 0;
+        background: transparent;
+    }
+    .content-header > .breadcrumb.breadcrumbbutton .btn,
+    .content-header > .breadcrumb.breadcrumbbutton form {
+        float: none !important;
+        margin: 0 !important;
+    }
+    .content-header > .breadcrumb.breadcrumbbutton .btn { font-size: 12px; padding: 5px 8px; }
+}
+
+/* ---------- Content spacing ---------- */
+@media (max-width: 767px) {
+    .content { padding: 10px; }
+    .box-header { padding: 10px; }
+    .box-header .box-title { font-size: 16px; }
+    .box-header .pull-right,
+    .box-header form.pull-right { float: none !important; display: block; margin-top: 8px; }
+    .main-footer { padding: 10px; }
+}
+
+/* ---------- Wide tables scroll sideways instead of breaking the page ---------- */
+@media (max-width: 991px) {
+    .content .box-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    /* List tables (DataTables) keep each cell on one line and scroll; text tables still wrap. */
+    .content .box-body .dataTables_wrapper table th,
+    .content .box-body .dataTables_wrapper table td { white-space: nowrap; }
+}
+@media (max-width: 767px) {
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate { text-align: left !important; float: none !important; }
+    .dataTables_wrapper .dataTables_filter input { width: 100%; margin-left: 0; display: block; }
+    .dataTables_wrapper .pagination { flex-wrap: wrap; display: flex; }
+}
+
+/* ---------- Forms ---------- */
+@media (max-width: 767px) {
+    .form-inline .form-control,
+    .form-inline select,
+    .form-inline input:not([type=checkbox]):not([type=radio]) { width: 100% !important; margin-bottom: 6px; }
+    .form-inline .checkbox-inline { display: block; margin-left: 0 !important; padding-left: 20px; }
+    .form-inline label { margin: 4px 0 2px !important; }
+    .form-inline .btn { margin-bottom: 6px; }
+    .password_change_form { width: 100%; margin-top: 10px; }
+    .info-box-number { font-size: 16px; }
+}
+
+/* ---------- Dashboard ---------- */
+.dash-filter .btn-group { display: flex; flex-wrap: wrap; }
+.dash-filter .btn-group > .btn { float: none; flex: 0 0 auto; }
+@media (max-width: 767px) {
+    .dash-filter .btn-group > .btn { margin: 0 4px 4px 0; border-radius: 3px !important; }
+    .dash-chart { height: 230px !important; }
+}
+
+/* ---------- Modals ---------- */
+@media (max-width: 767px) {
+    .modal-dialog { margin: 10px; }
+    .modal-body { overflow-x: auto; }
+}
+
+/* ---------- Select boxes (Select2) never wider than their column ---------- */
+.select2-container { max-width: 100%; }
+@media (max-width: 767px) {
+    .select2-container { width: 100% !important; }
+}
+
+/* ---------- Entry grids keep usable column widths and scroll sideways ---------- */
+@media (max-width: 991px) {
+    #bulk-table { min-width: 820px; }
+}
+
+/* ---------- User Guide contents: two columns on a phone ---------- */
+@media (max-width: 991px) {
+    .guide-toc .nav-stacked { column-count: 2; column-gap: 0; }
+    .guide-toc .nav-stacked > li { break-inside: avoid; margin: 0; }
+    .guide-toc .nav-stacked > li > a { padding: 6px 10px; font-size: 13px; }
+}

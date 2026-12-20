@@ -14,7 +14,7 @@
                 <select id="folder" name="folder" class="form-control">
                     <option value="">Select Folder</option>
                     @foreach($folders ?? [] as $folderName)
-                        @if($data)
+                        @if(isset($data))
                             <option value="{{ $folderName }}" {{ $data->folder == $folderName ? 'selected' : '' }}>{{ $folderName }}</option>
                         @else
                             <option value="{{ $folderName }}" {{ old('folder') == $folderName ? 'selected' : '' }}>{{ $folderName }}</option>
