@@ -89,14 +89,12 @@ use App\Modules\User\Models\User;
 
                                         <td>
                                             @if (isset($Cancel) && $Cancel === 'Cancel')
-                                                <a title="ROLL BACK" href="{{ route('admin.expense.rollback', $values->id) }}" class="btn btn-sm btn-warning" onclick="return confirm('Move to active expense?')">
-                                                    <i class="fa fa-repeat"></i>
-                                                </a>
+                                                @if (Auth::user()->type == 'Admin')
+                                                    @include('backend.layout.post_button', ['action' => route('admin.expense.rollback', $values->id), 'confirm' => 'Move to active expense?', 'title' => 'ROLL BACK', 'class' => 'btn btn-sm btn-warning', 'icon' => 'fa-repeat'])
+                                                @endif
 
                                                 @if (Auth::user()->type === 'Admin')
-                                                    <a title="Permanent Delete" href="{{ route('admin.expense.delete', $values->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure to permanently delete?')">
-                                                        <i class="fa fa-trash"></i>
-                                                    </a>
+                                                    @include('backend.layout.post_button', ['action' => route('admin.expense.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'Permanent Delete', 'class' => 'btn btn-sm btn-danger', 'icon' => 'fa-trash'])
                                                 @endif
                                             @else
                                                 @if (Auth::user()->type === 'Admin')
@@ -104,9 +102,7 @@ use App\Modules\User\Models\User;
                                                         <i class="fa fa-edit"></i>
                                                     </a>
 
-                                                    <a title="Inactive" href="{{ route('admin.expense.destroy', $values->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure to make inactive?')">
-                                                        <i class="fa fa-ban"></i>
-                                                    </a>
+                                                    @include('backend.layout.post_button', ['action' => route('admin.expense.destroy', $values->id), 'confirm' => 'Are you sure to make inactive?', 'title' => 'Inactive', 'class' => 'btn btn-sm btn-danger', 'icon' => 'fa-ban'])
                                                 @endif
                                             @endif
                                         </td>

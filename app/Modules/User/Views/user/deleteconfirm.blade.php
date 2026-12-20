@@ -54,17 +54,22 @@
                     </tr>
                     <tr>
                         <th>Deduction Amount <span style="font-size: 10px;">( 50% of profit )</span></th>
-                        <td>{{number_format(($totalProfit/2),2)}}</td>
+                        <td>{{number_format($deduction,2)}}</td>
                     </tr>
                     <tr>
                         <th>Grand Total{{-- <span style="font-size: 10px;">( 50% of profit )</span>--}}</th>
-                        <td>{{number_format((($totalProfit+$totalDeposit)-$totalProfit/2),2)}}</td>
+                        <td>{{number_format($grandTotal,2)}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="text-muted" style="font-size: 12px;">
+                            The deduction amount is shared automatically with the remaining members in this year's profit sharing.
+                            Do <strong>not</strong> add it as a Bank Profit entry &mdash; it is already part of bank profit.
+                        </td>
                     </tr>
                     <tr>
                         <td colspan="2">
 
-                            <a title="Inactive"  style="border: 1px solid;padding: 2px 5px;margin-left: 5px;background-color: red;color: #0a0a0a" href="{{ route('admin.member.permanentDelete', $member->id) }}"  onclick="return confirm('Are you sure to Delete?')" ><i class="fa fa-ban" aria-hidden="true"></i> Parmanent Delete
-                            </a>
+                            @include('backend.layout.post_button', ['action' => route('admin.member.permanentDelete', $member->id), 'confirm' => 'Are you sure to Delete?', 'title' => 'Permanent Delete', 'class' => '', 'style' => 'border: 1px solid;padding: 2px 5px;margin-left: 5px;background-color: red;color: #0a0a0a', 'icon' => 'fa-ban', 'label' => 'Parmanent Delete'])
                         </td>
                     </tr>
                 </table>

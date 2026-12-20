@@ -51,7 +51,7 @@ To disable specific modules, set `modules.enable` in a `config/modules.php` file
 
 Per-module routing convention: `routes/web.php` in each module is a group wrapper that `include`s finer-grained route files (e.g. `bank.php`, `profit-sharing.php`) inside a group defining `middleware => ['web','auth']` (the Web module uses only `['web']`) and the module's `namespace`.
 
-Each module's `routes/api.php` is intentionally an empty group. The scaffolded `Route::resource(...)` entries were removed because the `api` middleware has no auth, so they exposed controllers (including `destroy`) to anyone without logging in. Do not add routes there; put new routes in the module's `web.php` group. If an API is ever needed, give it `auth:api` (or another auth guard) explicitly. Named routes follow `admin.{module}.{action}` (e.g. `admin.bank.index`). Root `routes/web.php` only registers `Auth::routes()` and `/admin-dashboard` (`HomeController@index`).
+Each module's `routes/api.php` is intentionally an empty group. The scaffolded `Route::resource(...)` entries were removed because the `api` middleware has no auth, so they exposed controllers (including `destroy`) to anyone without logging in. Do not add routes there; put new routes in the module's `web.php` group. If an API is ever needed, give it `auth:api` (or another auth guard) explicitly. Named routes follow `admin.{module}.{action}` (e.g. `admin.bank.index`). Root `routes/web.php` only registers `Auth::routes(['register' => false])` (public sign-up is off) and `/admin-dashboard` (`HomeController@index`).
 
 ### Soft-delete-by-status pattern
 
@@ -59,6 +59,8 @@ Models don't use Laravel's SoftDeletes trait. Instead every domain model has a `
 - `destroy($id)` → sets `status='inactive'` (appears in "inactive list")
 - `rollback($id)` → sets `status='active'`
 - `delete($id)` → hard-deletes the row and its uploaded image file
+
+These three are **POST** routes inside the module's `Route::middleware('admin')` group, as are `create`/`store`/`edit`/`update` for financial modules (Bank, Deposit, Expense, Investment, Member, profit sharing). In views, render them with `@include('backend.layout.post_button', [...])`, never as `<a href>` links. `admin` is `App\Http\Middleware\EnsureUserIsAdmin` (`users.type === 'Admin'`); hiding a button in Blade is not access control. File and Gallery are intentionally open to members.
 
 When adding queries against these models, always filter `where('status','active')` for live data.
 

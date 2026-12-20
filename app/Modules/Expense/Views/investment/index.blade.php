@@ -38,6 +38,50 @@ use App\Modules\User\Models\User;
         <section class="content" style="margin-top: 50px">
             @include('backend.layout.msg')
 
+            @isset($projectTotals)
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="box box-success">
+                            <div class="box-header with-border">
+                                <h3 class="box-title">Project-wise Investment (active entries)</h3>
+                            </div>
+                            <div class="box-body table-responsive no-padding">
+                                <table class="table table-bordered table-striped text-center">
+                                    <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Entries</th>
+                                        <th>First Date</th>
+                                        <th>Last Date</th>
+                                        <th class="text-right">Total Invested</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @forelse ($projectTotals as $pt)
+                                        <tr>
+                                            <td>{{ $pt['project'] }}</td>
+                                            <td>{{ $pt['entries'] }}</td>
+                                            <td>{{ optional($pt['first'])->format('d-M-Y') }}</td>
+                                            <td>{{ optional($pt['last'])->format('d-M-Y') }}</td>
+                                            <td class="text-right">{{ number_format($pt['total'], 2) }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="5" class="text-danger">No investment records found!</td></tr>
+                                    @endforelse
+                                    </tbody>
+                                    <tfoot>
+                                    <tr>
+                                        <th colspan="4" class="text-right">Grand Total (subtracted from dashboard Net Cash)</th>
+                                        <th class="text-right">{{ number_format($grandTotal, 2) }}</th>
+                                    </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endisset
+
             <div class="row">
                 <div class="col-md-12">
                     <div class="box">
@@ -59,20 +103,23 @@ use App\Modules\User\Models\User;
                                 </tr>
                                 </thead>
                                 <tbody>
-                                @forelse ($data as $index => $values)
+                                @foreach ($data as $index => $values)
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
-                                        <td>{{ $values->project->name }}</td>
+                                        <td>{{ optional($values->project)->name ?? '-' }}</td>
                                         <td>
-                                            <a href="{{ asset('uploads/investment/' . $values->image) }}" target="_blank" class="btn btn-primary btn-sm font-10" style="margin-top: 5px;">
-                                                <img src="{{ asset('uploads/investment/' . $values->image) }}" style="width: 50px; height: 50px;" alt="Investment Image">
-                                            </a>
-                                            <br>{{ $values->name }}
+                                            @if ($values->image)
+                                                <a href="{{ asset('uploads/investment/' . $values->image) }}" target="_blank" class="btn btn-primary btn-sm font-10" style="margin-top: 5px;">
+                                                    <img src="{{ asset('uploads/investment/' . $values->image) }}" style="width: 50px; height: 50px;" alt="Investment Image">
+                                                </a>
+                                                <br>
+                                            @endif
+                                            {{ $values->name }}
                                         </td>
-                                        <td>{{ number_format($values->amount, 2) }}</td>
+                                        <td class="text-right" data-order="{{ $values->amount }}">{{ number_format($values->amount, 2) }}</td>
                                         <td>{{ $values->note }}</td>
                                         <td>
-                                            {{ \Carbon\Carbon::parse($values->investment_date)->format('d-M-Y h:i:s A') }}
+                                            {{ optional($values->investment_date)->format('d-M-Y') }}
                                         </td>
 
                                         @php
@@ -80,7 +127,7 @@ use App\Modules\User\Models\User;
                                         @endphp
                                         <td>
                                             @if ($user)
-                                                <img src="{{ asset('uploads/member/' . $user->image_link) }}" class="img-circle" style="width: 50px; height: 50px;" alt="User Image"><br>
+                                                <img src="{{ asset('uploads/member/' . $user->image_link) }}" onerror="this.onerror=null;this.src='{{ asset('uploads/member/default.png') }}';" class="img-circle" style="width: 50px; height: 50px;" alt="User Image"><br>
                                                 {{ $user->name }} <br>
                                                 {{ \Carbon\Carbon::parse($values->created_at)->format('d-M-Y h:i:s A') }}
                                             @else
@@ -90,14 +137,12 @@ use App\Modules\User\Models\User;
 
                                         <td>
                                             @if (isset($Cancel) && $Cancel === 'Cancel')
-                                                <a title="ROLL BACK" href="{{ route('admin.investment.rollback', $values->id) }}" class="btn btn-sm btn-warning" onclick="return confirm('Move to active investment?')">
-                                                    <i class="fa fa-repeat"></i>
-                                                </a>
+                                                @if (Auth::user()->type == 'Admin')
+                                                    @include('backend.layout.post_button', ['action' => route('admin.investment.rollback', $values->id), 'confirm' => 'Move to active investment?', 'title' => 'ROLL BACK', 'class' => 'btn btn-sm btn-warning', 'icon' => 'fa-repeat'])
+                                                @endif
 
                                                 @if (Auth::user()->type === 'Admin')
-                                                    <a title="Permanent Delete" href="{{ route('admin.investment.delete', $values->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure to permanently delete?')">
-                                                        <i class="fa fa-trash"></i>
-                                                    </a>
+                                                    @include('backend.layout.post_button', ['action' => route('admin.investment.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'Permanent Delete', 'class' => 'btn btn-sm btn-danger', 'icon' => 'fa-trash'])
                                                 @endif
                                             @else
                                                 @if (Auth::user()->type === 'Admin')
@@ -105,18 +150,12 @@ use App\Modules\User\Models\User;
                                                         <i class="fa fa-edit"></i>
                                                     </a>
 
-                                                    <a title="Inactive" href="{{ route('admin.investment.destroy', $values->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure to make inactive?')">
-                                                        <i class="fa fa-ban"></i>
-                                                    </a>
+                                                    @include('backend.layout.post_button', ['action' => route('admin.investment.destroy', $values->id), 'confirm' => 'Are you sure to make inactive?', 'title' => 'Inactive', 'class' => 'btn btn-sm btn-danger', 'icon' => 'fa-ban'])
                                                 @endif
                                             @endif
                                         </td>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="text-center text-danger">No investment records found!</td>
-                                    </tr>
-                                @endforelse
+                                @endforeach
                                 </tbody>
                             </table>
                         </div>

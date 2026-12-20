@@ -22,15 +22,26 @@ class InvestmentController extends Controller
     public function index()
     {
         $pageTitle = "List of Investment Information";
-        $moduleTitle = "Investment Information";
+        $ModuleTitle = "Investment Information";
 
-        // ✅ Use Eloquent, select only needed fields (better performance)
         $data = Investment::where('status', 'active')->with('project')
-            ->latest('id')
+            ->orderBy('investment_date', 'desc')
+            ->orderBy('id', 'desc')
             ->get();
 
-        // ✅ Return view with compact variables
-        return view('Expense::investment.index', compact('pageTitle', 'moduleTitle', 'data'));
+        // Project-wise totals of all active entries (a project can have many entries)
+        $projectTotals = $data->groupBy('project_id')->map(function ($rows) {
+            return [
+                'project' => optional($rows->first()->project)->name ?? 'Unknown project',
+                'entries' => $rows->count(),
+                'total'   => $rows->sum('amount'),
+                'first'   => $rows->min('investment_date'),
+                'last'    => $rows->max('investment_date'),
+            ];
+        })->sortBy('project')->values();
+        $grandTotal = $data->sum('amount');
+
+        return view('Expense::investment.index', compact('pageTitle', 'ModuleTitle', 'data', 'projectTotals', 'grandTotal'));
     }
 
 
@@ -44,7 +55,8 @@ class InvestmentController extends Controller
 
     public function store(InvestmentRequest $request)
     {
-        $input = $request->all();
+        $input = $request->validated();
+        unset($input['image']);
 
         // ✅ Handle file upload safely
         if ($request->hasFile('image')) {
@@ -103,24 +115,22 @@ class InvestmentController extends Controller
         // 1️⃣ Fetch the record safely
         $investment = Investment::findOrFail($id);
 
-        // 2️⃣ Extract validated data
+        // 2️⃣ Extract validated data (includes note)
         $input = $request->validated();
+        unset($input['image']);
 
         // 3️⃣ Handle image upload
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $sizeKB = $file->getSize() / 1024; // bytes → KB
-
-            // Validate file size (max 5MB)
-            if ($sizeKB > 5120) {
-                return back()->withInput()->with('error', 'Image size must be less than 5MB');
-            }
-
+            // size/type already validated in InvestmentRequest (max 5MB)
             // Generate safe file name
             $fileName = str_replace(' ', '_', $investment->name ?? 'investment')
                 . '-' . time() . '.' . $file->getClientOriginalExtension();
 
             // Resize and store
+            if (!file_exists(public_path('uploads/investment/'))) {
+                mkdir(public_path('uploads/investment/'), 0775, true);
+            }
             Image::make($file)
                 ->resize(600, 400, function ($constraint) {
                     $constraint->aspectRatio();

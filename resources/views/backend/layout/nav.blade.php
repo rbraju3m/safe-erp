@@ -51,6 +51,7 @@
                     @endif
                     <li><a href="{{ route('admin.member.index') }}"><i class="fa fa-list-ol"></i> Active Member</a></li>
                     <li><a href="{{ route('admin.member.inactive') }}"><i class="fa fa-list-ol"></i> Inactive Member</a></li>
+                    <li><a href="{{ route('admin.member.exits') }}"><i class="fa fa-sign-out"></i> Left Members</a></li>
                 </ul>
             </li>
 

@@ -140,7 +140,11 @@
         <div class="col-md-3">
             <div class="form-group">
                 {!! Form::label('status', 'Status') !!} <span class="text-danger">*</span>
-                {!! Form::select('status', ['active'=>'Active','inactive'=>'Inactive'], old('status'), ['class'=>'form-control']) !!}
+                {!! Form::select('status', ['active'=>'Active','inactive'=>'Inactive'], old('status'), ['class'=>'form-control', $admintype]) !!}
+                @if(Auth::user()->type != 'Admin')
+                    <input type="hidden" name="status" value="{{ old('status', $data->status ?? 'active') }}">
+                    <span class="text-danger">{{ $text }}</span>
+                @endif
                 @error('status')<span class="text-danger">{{ $message }}</span>@enderror
             </div>
         </div>

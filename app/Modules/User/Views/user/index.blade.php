@@ -102,12 +102,9 @@
 
                                             @if (isset($Cancel) && $Cancel == 'Cancel')
                                                 <!-- Rollback -->
-                                                <a href="{{ route('admin.member.rollback', $values->id) }}"
-                                                   class="btn btn-warning btn-sm"
-                                                   style="margin-bottom: 2px;"
-                                                   onclick="return confirm('Move to active member?')">
-                                                    <i class="fa fa-repeat"></i>
-                                                </a>
+                                                @if (Auth::user()->type == 'Admin')
+                                                    @include('backend.layout.post_button', ['action' => route('admin.member.rollback', $values->id), 'confirm' => 'Move to active member?', 'title' => 'ROLL BACK', 'class' => 'btn btn-warning btn-sm', 'style' => 'margin-bottom: 2px;', 'icon' => 'fa-repeat'])
+                                                @endif
 
                                                 @if (Auth::user()->type == 'Admin')
                                                     <!-- Permanent Delete -->
@@ -135,12 +132,9 @@
                                                 </a>
 
                                                 <!-- Inactive -->
-                                                <a href="{{ route('admin.member.destroy', $values->id) }}"
-                                                   class="btn btn-secondary btn-sm"
-                                                   style="margin-bottom: 2px;"
-                                                   onclick="return confirm('Are you sure to Inactive?')">
-                                                    <i class="fa fa-ban"></i>
-                                                </a>
+                                                @if (Auth::user()->type == 'Admin')
+                                                    @include('backend.layout.post_button', ['action' => route('admin.member.destroy', $values->id), 'confirm' => 'Are you sure to Inactive?', 'title' => 'Inactive', 'class' => 'btn btn-secondary btn-sm', 'style' => 'margin-bottom: 2px;', 'icon' => 'fa-ban'])
+                                                @endif
                                             @endif
                                         </td>
                                     </tr>

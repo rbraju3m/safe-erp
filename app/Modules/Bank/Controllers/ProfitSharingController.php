@@ -7,6 +7,7 @@ use App\Modules\Bank\Models\ProfitDistributeMember;
 use App\Modules\Deposit\Models\Deposit;
 use App\Modules\Expense\Models\Expense;
 use App\Modules\User\Models\Member;
+use App\Modules\User\Models\MemberExit;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Modules\Bank\Requests;
@@ -48,63 +49,108 @@ class ProfitSharingController extends Controller
     {
         $pageTitle = "Generate profit Sharing Information";
         $ModuleTitle = "Profit Sharing Information";
+        $input = null;
 
         $activeMember = Member::orderBy('id','desc')
             ->where('status','active')
             ->pluck('name','id')
             ->all();
 
-        return view("Bank::profit-sharing.create", compact('pageTitle','ModuleTitle','activeMember'));
+        return view("Bank::profit-sharing.create", compact('pageTitle','ModuleTitle','activeMember','input'));
     }
 
+    /** Preview of a year's profit sharing. Nothing is saved. */
     public function profitGenerate(Request $request){
         $pageTitle = "Generate profit Sharing Information";
         $ModuleTitle = "Profit Sharing Information";
-        $input = $request->all();
 
-        $yearWiseProfitExists = ProfitDistribute::where('profit_year',$input['year'])->exists();
-        if($yearWiseProfitExists){
-            return redirect()->back()->with('error','Profit Sharing Information already generated');
+        $request->validate(['year' => 'required|integer|min:2019|max:' . date('Y')]);
+        $year = (int) $request->input('year');
+        $skipIds = $this->skipIds($request->input('member_id', []));
+
+        if (ProfitDistribute::where('profit_year', $year)->exists()) {
+            return redirect()->back()->with('danger', "Profit sharing for {$year} is already saved.");
         }
 
-        $profitMember = $activeMember = Member::orderBy('id','desc')
+        $input = ['year' => $year, 'member_id' => $skipIds];
+        $activeMember = Member::orderBy('id','desc')->where('status','active')->pluck('name','id')->all();
+
+        $calc = $this->calculate($year, $skipIds);
+        if ($calc['netAmount'] <= 0) {
+            return redirect()->back()->with('danger', "No deposits found up to {$year}; nothing to share.");
+        }
+
+        return view("Bank::profit-sharing.create", array_merge(
+            compact('pageTitle','ModuleTitle','activeMember','input'),
+            $calc
+        ));
+    }
+
+    /**
+     * The one place the yearly profit sharing is worked out. Both the preview and the save use
+     * it, so what is stored never depends on numbers posted back from the browser.
+     *
+     * Net profit = bank profit of the year + leaving members' forfeited 50% − bank expense − other expense.
+     * Each member's share = net profit × (member's deposits 2019..year − 100 registration)
+     *                       ÷ (all active deposits 2019..year − 100 × number of members sharing).
+     * (Same formula as before; only moved here from the Blade view.)
+     */
+    private function calculate($year, array $skipIds)
+    {
+        $profitMember = Member::orderBy('id','desc')
             ->where('status','active')
+            ->whereNotIn('id', $skipIds ?: [0])
             ->pluck('name','id')
             ->all();
-        foreach ($input['member_id'] as $skipID) {
-            unset($profitMember[$skipID]);
-        }
-        $totalBankProfit = Bank::orderBy('id','desc')
-            ->where('status','active')
+
+        $totalBankProfit = (float) Bank::where('status','active')
             ->where('type','profit')
-            ->where('ex_date', 'like', '%' . $input['year'] . '%')
-            ->select('*')
+            ->where('ex_date', 'like', '%' . $year . '%')
             ->sum('amount');
-//        dd($totalBankProfit);
-        $totalBankExpense = Bank::orderBy('id','desc')
-            ->where('status','active')
+        $totalBankExpense = (float) Bank::where('status','active')
             ->where('type','Expense')
-            ->where('ex_date', 'like', '%' . $input['year'] . '%')
-            ->select('*')
+            ->where('ex_date', 'like', '%' . $year . '%')
             ->sum('amount');
-
-        $otherExpense = Expense::orderBy('id','desc')
-            ->where('status','active')
-            ->where('ex_date', 'like', '%' . $input['year'] . '%')
-            ->select('*')
+        $otherExpense = (float) Expense::where('status','active')
+            ->where('ex_date', 'like', '%' . $year . '%')
             ->sum('amount');
-        $Deposit = Deposit::where('status', 'active')->whereBetween('year', [2019, $input['year']])->sum('amount');
-        $registrationFee = count($profitMember)*100;
-        $netAmount = $Deposit-$registrationFee;
+        // Forfeited 50% profit of members who left this year: shared with the remaining members.
+        $exitDeduction = MemberExit::deductionForYear($year);
 
-        return view("Bank::profit-sharing.create", compact('pageTitle','ModuleTitle','activeMember','input','profitMember','totalBankProfit','totalBankExpense','otherExpense','netAmount'));
+        $netProfit = $totalBankProfit + $exitDeduction - ($otherExpense + $totalBankExpense);
 
+        $Deposit = (float) Deposit::where('status', 'active')->whereBetween('year', [2019, $year])->sum('amount');
+        $netAmount = $Deposit - count($profitMember) * 100;
+
+        $memberDeposits = Deposit::where('status', 'active')
+            ->whereBetween('year', [2019, $year])
+            ->whereIn('member_id', array_keys($profitMember) ?: [0])
+            ->groupBy('member_id')
+            ->select('member_id', DB::raw('SUM(amount) as total'))
+            ->pluck('total', 'member_id');
+
+        $members = [];
+        $totalPersonProfit = 0;
+        foreach ($profitMember as $id => $name) {
+            $deposit = (float) ($memberDeposits[$id] ?? 0) - 100;
+            $profit = $netAmount > 0 ? $netProfit * $deposit / $netAmount : 0;
+            $members[$id] = ['name' => $name, 'deposit' => $deposit, 'profit' => $profit];
+            $totalPersonProfit += $profit;
+        }
+
+        return compact('profitMember','totalBankProfit','totalBankExpense','otherExpense',
+            'exitDeduction','netProfit','netAmount','members','totalPersonProfit');
+    }
+
+    private function skipIds($ids)
+    {
+        return array_values(array_filter(array_map('intval', (array) $ids)));
     }
 
 
 
     public function getYearWiseProfitExpense(){
-        $year = $_GET['year'];
+        $year = (int) request('year');
         $response = [];
         $response['totalBankProfit'] = Bank::orderBy('id','desc')
                                         ->where('status','active')
@@ -124,36 +170,65 @@ class ProfitSharingController extends Controller
                                     ->where('expense_year',$year)
                                     ->select('*')
                                     ->sum('amount');
+        $response['exitDeduction'] = MemberExit::deductionForYear($year);
         return $response;
     }
 
+    /**
+     * Save a year's profit sharing. Only the year and the skipped members come from the form;
+     * every amount is recalculated here. A year can be saved once.
+     */
     public function profitGenerateStore(Request $request)
     {
-        $input = $request->all();
+        $request->validate(['profit_year' => 'required|integer|min:2019|max:' . date('Y')]);
+        $year = (int) $request->input('profit_year');
+        $skipIds = $this->skipIds($request->input('skip_member_id', []));
 
         DB::beginTransaction();
-            try {
-                if($profitDistribute = ProfitDistribute::create($input)) {
-                    $profitDistribute->save();
-                    foreach ($input['member_id'] as $index => $value) {
-                        $distributeMember['profit_id'] = $profitDistribute->id;
-                        $distributeMember['member_id'] = $value;
-                        $distributeMember['deposit_amount'] = $input['deposit_amount'][$index];
-                        $distributeMember['profit_amount'] = $input['profit_amount'][$index];
-                        ProfitDistributeMember::create($distributeMember);
-                    }
-                }
-
-                DB::commit();
-                return redirect()->route('admin_profit_sharing');
-
-            } catch (\Exception $e) {
-                //If there are any exceptions, rollback the transaction`
+        try {
+            // Locks the year's rows (or the gap where they would go) so two saves can't race.
+            if (ProfitDistribute::where('profit_year', $year)->lockForUpdate()->exists()) {
                 DB::rollback();
-                print($e->getMessage());
-                exit();
-                Session::flash('danger', $e->getMessage());
+                Session::flash('danger', "Profit sharing for {$year} is already saved. Nothing was changed.");
+                return redirect()->route('admin_profit_sharing_index');
             }
+
+            $calc = $this->calculate($year, $skipIds);
+            if ($calc['netAmount'] <= 0 || !$calc['members']) {
+                DB::rollback();
+                Session::flash('danger', "Nothing to share for {$year}.");
+                return redirect()->route('admin_profit_sharing');
+            }
+
+            $profitDistribute = ProfitDistribute::create([
+                'profit_year'         => $year,
+                'net_amount'          => $calc['netAmount'],
+                // stored bank_profit includes the leaving members' share so net_profit = bank_profit - expenses holds
+                'bank_profit'         => $calc['totalBankProfit'] + $calc['exitDeduction'],
+                'bank_expense'        => $calc['totalBankExpense'],
+                'other_expense'       => $calc['otherExpense'],
+                'net_profit'          => $calc['netProfit'],
+                'total_profit_member' => count($calc['members']),
+            ]);
+
+            foreach ($calc['members'] as $memberId => $row) {
+                ProfitDistributeMember::create([
+                    'profit_id'      => $profitDistribute->id,
+                    'member_id'      => $memberId,
+                    'deposit_amount' => $row['deposit'],
+                    'profit_amount'  => round($row['profit'], 2),
+                ]);
+            }
+
+            DB::commit();
+            Session::flash('message', "Profit sharing for {$year} saved.");
+            return redirect()->route('admin_profit_sharing_index');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            Session::flash('danger', $e->getMessage());
+            return redirect()->route('admin_profit_sharing');
+        }
     }
 
     /**

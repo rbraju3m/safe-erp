@@ -28,7 +28,7 @@ class ExpenseController extends Controller
     public function index()
     {
         $pageTitle = "List of Expense Information";
-        $moduleTitle = "Expense Information";
+        $ModuleTitle = "Expense Information";
 
         // ✅ Use Eloquent, select only needed fields (better performance)
         $data = Expense::where('status', 'active')
@@ -36,7 +36,7 @@ class ExpenseController extends Controller
             ->get();
 
         // ✅ Return view with compact variables
-        return view('Expense::expense.index', compact('pageTitle', 'moduleTitle', 'data'));
+        return view('Expense::expense.index', compact('pageTitle', 'ModuleTitle', 'data'));
     }
 
 

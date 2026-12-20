@@ -54,7 +54,7 @@
                         $year['2026'] = '2026';
                         $year['2027'] = '2027';
                         ?>
-                        {!! Form::Select('year',$year,$input?$input['year']:null,['class'=>'form-control select2','placeholder'=>'Choose Year','required'=>true]) !!}
+                        {!! Form::Select('year',$year,$input['year'] ?? null,['class'=>'form-control select2','placeholder'=>'Choose Year','required'=>true]) !!}
                         <span style="color: red">{!! $errors->first('year') !!}</span>
                     </div>
                 </div>
@@ -63,7 +63,7 @@
                     <div class="form-group">
                         {!! Form::label(' Member', 'Member ( Choose if you want to skip this member )', array('class' => 'col-form-label')) !!}
 
-                        {!! Form::Select('member_id[]',['Choose Member']+$activeMember,$input?$input['member_id']:null,['id'=>'member_id', 'class'=>'form-control select2',"multiple"=>"multiple"]) !!}
+                        {!! Form::Select('member_id[]',$activeMember,$input['member_id'] ?? null,['id'=>'member_id', 'class'=>'form-control select2',"multiple"=>"multiple"]) !!}
                         <span style="color: red">{!! $errors->first('member_id') !!}</span>
                     </div>
                 </div>
@@ -87,6 +87,7 @@
 
 
 
+           @isset($members)
            <div class="box box-default">
                <div class="box-header with-border">
                    <h3 class="box-title" style="text-transform: uppercase;font-weight: bold;font-size: 18px;">{{$pageTitle}}</h3>
@@ -98,7 +99,12 @@
                </div>
                <div class="box-body">
 
-                   {!! Form::open(['route' => 'profit_generate_store','enctype'=>'multipart/form-data',  'files'=> true,'method'=>'post']) !!}
+                   {{-- Only the year and the skipped members are posted; the server recalculates every amount on save. --}}
+                   {!! Form::open(['route' => 'profit_generate_store','method'=>'post']) !!}
+                   <input type="hidden" name="profit_year" value="{{$input['year']}}">
+                   @foreach($input['member_id'] as $skipId)
+                       <input type="hidden" name="skip_member_id[]" value="{{$skipId}}">
+                   @endforeach
 
                    <div class="box-body">
                        <div class="row table-responsive">
@@ -106,26 +112,17 @@
                            <table class="table table-bordered table-responsive table-striped text-center">
                                <tr>
                                    <th>Bank Profit</th>
+                                   <th>Leaving Members' 50% Profit</th>
                                    <th>Bank Expense</th>
                                    <th>Other Expense</th>
                                    <th>Net Profit</th>
                                </tr>
                                <tr>
-                                   <td>{{number_format($totalBankProfit,2)}}
-                                       <input type="hidden" name="profit_year" value="{{$input['year']}}">
-                                       <input type="hidden" name="net_amount" value="{{$netAmount}}">
-                                       <input type="hidden" name="bank_profit" value="{{$totalBankProfit}}">
-                                   </td>
-                                   <td>{{number_format($totalBankExpense,2)}}
-                                       <input type="hidden" name="bank_expense" value="{{$totalBankExpense}}">
-                                   </td>
-                                   <td>{{number_format($otherExpense,2)}}
-                                       <input type="hidden" name="other_expense" value="{{$otherExpense}}">
-                                   </td>
-                                   <td>{{number_format($totalBankProfit-($otherExpense+$totalBankExpense),2)}}
-                                       <input type="hidden" name="net_profit" value="{{$totalBankProfit-($otherExpense+$totalBankExpense)}}">
-                                       <input type="hidden" name="total_profit_member" value="{{count($profitMember)}}">
-                                   </td>
+                                   <td>{{number_format($totalBankProfit,2)}}</td>
+                                   <td>{{number_format($exitDeduction,2)}}</td>
+                                   <td>{{number_format($totalBankExpense,2)}}</td>
+                                   <td>{{number_format($otherExpense,2)}}</td>
+                                   <td>{{number_format($netProfit,2)}}</td>
                                </tr>
                            </table>
                             <table class="table-striped table table-bordered">
@@ -135,34 +132,13 @@
                                     <th width="30%">Total Amount</th>
                                     <th width="30%">Profit</th>
                                 </tr>
-                                <?php $index = 1;$totalPersonProfit = 0;?>
-                                @foreach($profitMember as $id => $member)
+                                @foreach($members as $id => $row)
                                 <tr>
-                                    <td>{{$index}}</td>
-                                    <td>{{$member}}</td>
-                                    @php
-                                        $memberTotalDipositAmount = DB::table('deposite')->where('member_id',$id)->whereBetween('year', [2019, $input['year']])->sum('amount');
-                                        $memberTotalDipositAmount = $memberTotalDipositAmount-100;
-
-                                    @endphp
-                                    <td class="text-right">
-                                        {{number_format($memberTotalDipositAmount,2)}}
-                                        <input type="hidden" name="member_id[]" value="{{$id}}">
-                                        <input type="hidden" name="deposit_amount[]" value="{{$memberTotalDipositAmount}}">
-                                    </td>
-                                    @php
-                                        $netProfit = $totalBankProfit-($otherExpense+$totalBankExpense);
-                                        $personWiseProfit = ($netProfit*$memberTotalDipositAmount);
-                                        $personWiseProfit = ($personWiseProfit/$netAmount);
-                                        $totalPersonProfit = $totalPersonProfit + $personWiseProfit;
-                                    @endphp
-                                    <td>
-                                        {{number_format($personWiseProfit,2)}}
-                                        <input type="hidden" name="profit_amount[]" value="{{$personWiseProfit}}">
-                                    </td>
+                                    <td>{{$loop->iteration}}</td>
+                                    <td>{{$row['name']}}</td>
+                                    <td class="text-right">{{number_format($row['deposit'],2)}}</td>
+                                    <td>{{number_format($row['profit'],2)}}</td>
                                 </tr>
-
-                                    <?php $index++; ?>
                                 @endforeach
                                 <tr>
                                     <th></th>
@@ -173,12 +149,10 @@
                             </table>
                        </div>
                        <div class="row">
-                           <div class="col-md-3">
-                           </div>
-                           <div class="col-md-3">
+                           <div class="col-md-6">
                            </div>
                            <div class="col-md-6">
-                               {!! Form::submit('Save changes', ['class' => 'btn btn-primary pull-right btn-sm font-10 m-t-15','data-placement'=>'top','data-content'=>'click save changes button for save role information']) !!}&nbsp;
+                               {!! Form::submit('Save changes', ['class' => 'btn btn-primary pull-right btn-sm font-10 m-t-15', 'onclick' => "return confirm('Save profit sharing for ".$input['year']."? It can only be saved once.')"]) !!}&nbsp;
                            </div>
                        </div>
 
@@ -188,6 +162,7 @@
                    {!! Form::close() !!}
                </div>
            </div>
+           @endisset
     </section>
   </div>
 

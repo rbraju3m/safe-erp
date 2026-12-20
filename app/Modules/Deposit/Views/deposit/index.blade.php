@@ -98,15 +98,17 @@ use App\Modules\User\Models\User;
                                             </td>
                                             <td style="vertical-align: middle;">
                                                 @if (isset($Cancel) && $Cancel == 'Cancel')
-                                                    <a title="ROLL BACK" href="{{ route('admin.deposit.rollback', $values->id) }}" style="border:1px solid;padding:2px 5px;" onclick="return confirm('Move to active deposit?')"><i class="fa fa-repeat"></i></a>
+                                                    @if (Auth::user()->type == 'Admin')
+                                                        @include('backend.layout.post_button', ['action' => route('admin.deposit.rollback', $values->id), 'confirm' => 'Move to active deposit?', 'title' => 'ROLL BACK', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-repeat'])
+                                                    @endif
 
                                                     @if (Auth::user()->type == 'Admin')
-                                                        <a title="PERMANENT DELETE" href="{{ route('admin.deposit.delete', $values->id) }}" style="border:1px solid;padding:2px 5px;" onclick="return confirm('Are you sure to permanently delete?')"><i class="fa fa-trash"></i></a>
+                                                        @include('backend.layout.post_button', ['action' => route('admin.deposit.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'PERMANENT DELETE', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-trash'])
                                                     @endif
                                                 @else
                                                     @if (Auth::user()->type == 'Admin')
                                                         <a title="EDIT" href="{{ route('admin.deposit.edit', $values->id) }}" style="border:1px solid;padding:2px 5px;"><i class="fa fa-edit"></i></a>
-                                                        <a title="Inactive" href="{{ route('admin.deposit.destroy', $values->id) }}" style="border:1px solid;padding:2px 5px;" onclick="return confirm('Are you sure to Inactive?')"><i class="fa fa-ban"></i></a>
+                                                        @include('backend.layout.post_button', ['action' => route('admin.deposit.destroy', $values->id), 'confirm' => 'Are you sure to Inactive?', 'title' => 'Inactive', 'class' => '', 'style' => 'border:1px solid;padding:2px 5px;background:none;color:#3c8dbc;', 'icon' => 'fa-ban'])
                                                     @endif
                                                 @endif
                                             </td>

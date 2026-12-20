@@ -79,14 +79,16 @@
                                         </td>
                                         <td style="vertical-align: middle;">
                                             @if(isset($Cancel) && $Cancel == 'Cancel')
-                                                <a title="ROLL BACK" href="{{ route('admin.bank.rollback', $values->id) }}" onclick="return confirm('Move to active bank?')" class="btn btn-sm btn-default"><i class="fa fa-repeat"></i></a>
+                                                @if (Auth::user()->type == 'Admin')
+                                                    @include('backend.layout.post_button', ['action' => route('admin.bank.rollback', $values->id), 'confirm' => 'Move to active bank?', 'title' => 'ROLL BACK', 'class' => 'btn btn-sm btn-default', 'icon' => 'fa-repeat'])
+                                                @endif
                                                 @if(Auth::user()->type == 'Admin')
-                                                    <a title="PERMANENT DELETE" href="{{ route('admin.bank.delete', $values->id) }}" onclick="return confirm('Are you sure to permanently delete?')" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></a>
+                                                    @include('backend.layout.post_button', ['action' => route('admin.bank.delete', $values->id), 'confirm' => 'Are you sure to permanently delete?', 'title' => 'PERMANENT DELETE', 'class' => 'btn btn-sm btn-danger', 'icon' => 'fa-trash'])
                                                 @endif
                                             @else
                                                 @if(Auth::user()->type == 'Admin')
                                                     <a title="EDIT" href="{{ route('admin.bank.edit', $values->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>
-                                                    <a title="Inactive" href="{{ route('admin.bank.destroy', $values->id) }}" onclick="return confirm('Are you sure to mark as inactive?')" class="btn btn-sm btn-warning"><i class="fa fa-ban"></i></a>
+                                                    @include('backend.layout.post_button', ['action' => route('admin.bank.destroy', $values->id), 'confirm' => 'Are you sure to mark as inactive?', 'title' => 'Inactive', 'class' => 'btn btn-sm btn-warning', 'icon' => 'fa-ban'])
                                                 @endif
                                             @endif
                                         </td>

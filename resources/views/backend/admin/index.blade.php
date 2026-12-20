@@ -330,8 +330,16 @@ color: #000;" type="button" class="close" data-dismiss="modal" aria-label="Close
                                     <td>{{ number_format($totalBankExpense,2) }} Tk</td>
                                 </tr>
                                 <tr>
+                                    <th>(-) Profit paid to leaving members</th>
+                                    <td>{{ number_format($totalExitProfitPaid,2) }} Tk</td>
+                                </tr>
+                                <tr>
+                                    <th>(+) Registration fee kept from leaving members</th>
+                                    <td>{{ number_format($totalExitRegistrationFee,2) }} Tk</td>
+                                </tr>
+                                <tr>
                                     <th>Net Cash</th>
-                                    <td><strong>{{ number_format($totalDeposit - $totalExpense + $totalBankProfit - $totalBankExpense - $totalInvestment,2) }} Tk</strong></td>
+                                    <td><strong>{{ number_format($totalDeposit - $totalExpense + $totalBankProfit - $totalBankExpense - $totalInvestment - $totalExitProfitPaid + $totalExitRegistrationFee,2) }} Tk</strong></td>
                                 </tr>
                             </table>
                         </div>

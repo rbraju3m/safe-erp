@@ -9,6 +9,8 @@ use App\Modules\User\Requests;
 
 use App\Modules\User\Models\Member;
 use App\Modules\User\Models\User;
+use App\Modules\User\Models\MemberExit;
+use Illuminate\Support\Facades\Cache;
 
 
 use DB;
@@ -35,6 +37,13 @@ class UserController extends Controller
      */
     protected function isPostRequest(){
         return Input::server("REQUEST_METHOD") == "POST";
+    }
+
+    /** Admin may edit any member; anyone else only the member record linked to their login. */
+    private function canEditMember($id)
+    {
+        $user = Auth::user();
+        return $user->type === 'Admin' || (int) $user->user_id === (int) $id;
     }
 
     /**
@@ -147,6 +156,11 @@ class UserController extends Controller
         $pageTitle = "Update Member Information";
         $ModuleTitle = "Member Information";
 
+        if (!$this->canEditMember($id)) {
+            Session::flash('danger', 'You can only edit your own profile.');
+            return redirect()->route('admin.member.index');
+        }
+
         // Find member
         $data = Member::find($id);
 
@@ -161,10 +175,24 @@ class UserController extends Controller
 
     public function update(Requests\UserUpdateRequest $request, $id)
     {
+        if (!$this->canEditMember($id)) {
+            Session::flash('danger', 'You can only edit your own profile.');
+            return redirect()->route('admin.member.index');
+        }
+
         $member = Member::findOrFail($id);
         $user = User::where('user_id', $id)->firstOrFail();
 
         $input = $request->all();
+
+        // Only an Admin may change role, status or member number. A member editing their own
+        // profile keeps the stored values whatever the form posts.
+        if (Auth::user()->type !== 'Admin') {
+            $input['type'] = $user->type;
+            foreach (['status', 'member_id'] as $locked) {
+                $input[$locked] = $member->getAttribute($locked);
+            }
+        }
         $nameSlug = preg_replace('/\s+/', '', $input['name']);
 
         // Check if mobile exists for another member
@@ -291,6 +319,60 @@ class UserController extends Controller
     }
 
 
+    /**
+     * What a leaving member is owed: deposits (without registration fee) + profit − 50% of profit.
+     * Used by the delete confirmation screen and by permanentDelete(), so both always agree.
+     */
+    private function memberSettlement($id)
+    {
+        $depositArray = [];
+        $totalDeposit = 0;
+        $profitArray = [];
+        $totalProfit = 0;
+
+        for ($year = 2019; $year <= date("Y"); $year++) {
+            $deposit = Deposit::where('member_id', $id)
+                ->where('status', 'active')
+                ->where('type', '!=', 'Registration')
+                ->where('year', $year)
+                ->sum('amount');
+
+            $depositArray[$year] = $deposit;
+            $totalDeposit += $deposit ?: 0;
+
+            $profit = ProfitDistributeMember::join('profit_distribute', 'profit_distribute.id', '=', 'profit_distribute_member.profit_id')
+                ->where('profit_distribute_member.member_id', $id)
+                ->where('profit_distribute.profit_year', $year)
+                ->select('profit_distribute_member.profit_amount')
+                ->first();
+
+            $profitAmount = $profit ? $profit->profit_amount : 0;
+            $profitArray[$year] = $profitAmount;
+            $totalProfit += $profitAmount;
+        }
+
+        // Paid half rounds up (matches the Grand Total shown before), deduction takes the remainder,
+        // so paid + deduction always equals the total profit exactly.
+        $profitPaid = round($totalProfit / 2, 2);
+        $deduction = round($totalProfit - $profitPaid, 2);
+
+        $registrationFee = Deposit::where('member_id', $id)
+            ->where('status', 'active')
+            ->where('type', 'Registration')
+            ->sum('amount');
+
+        return [
+            'depositArray'    => $depositArray,
+            'totalDeposit'    => $totalDeposit,
+            'profitArray'     => $profitArray,
+            'totalProfit'     => $totalProfit,
+            'deduction'       => $deduction,
+            'profitPaid'      => $profitPaid,
+            'registrationFee' => $registrationFee,
+            'grandTotal'      => $totalDeposit + $profitPaid,
+        ];
+    }
+
     public function delete($id)
     {
         DB::beginTransaction();
@@ -314,31 +396,10 @@ class UserController extends Controller
                 Session::flash('message', 'Deleted Successfully!');
                 return redirect()->route('admin.member.inactive');
             } else {
-                $depositArray = [];
-                $totalDeposit = 0;
-                $profitArray = [];
-                $totalProfit = 0;
+                DB::rollback(); // nothing written; close the transaction
 
-                for ($year = 2019; $year <= date("Y"); $year++) {
-                    $deposit = Deposit::where('member_id', $id)
-                        ->where('status', 'active')
-                        ->where('type', '!=', 'Registration')
-                        ->where('year', $year)
-                        ->sum('amount');
-
-                    $depositArray[$year] = $deposit;
-                    $totalDeposit += $deposit ?: 0;
-
-                    $profit = ProfitDistributeMember::join('profit_distribute', 'profit_distribute.id', '=', 'profit_distribute_member.profit_id')
-                        ->where('profit_distribute_member.member_id', $id)
-                        ->where('profit_distribute.profit_year', $year)
-                        ->select('profit_distribute_member.profit_amount')
-                        ->first();
-
-                    $profitAmount = $profit ? $profit->profit_amount : 0;
-                    $profitArray[$year] = $profitAmount;
-                    $totalProfit += $profitAmount;
-                }
+                $settlement = $this->memberSettlement($id);
+                extract($settlement);
 
                 $pageTitle = "Confirm Deletion"; // Add meaningful titles
                 $ModuleTitle = "Member Information";
@@ -350,6 +411,8 @@ class UserController extends Controller
                     'totalDeposit',
                     'profitArray',
                     'totalProfit',
+                    'deduction',
+                    'grandTotal',
                     'member'
                 ));
             }
@@ -370,13 +433,29 @@ class UserController extends Controller
             // Find member
             $member = Member::findOrFail($id);
 
+            // Keep a settlement record before the deposits (and, via FK cascade, the
+            // profit_distribute_member rows) are gone. The dashboard subtracts profit_paid and
+            // profit sharing redistributes deduction_amount, so no manual Bank Profit entry is needed.
+            if (Deposit::where('member_id', $id)->exists()) {
+                $s = $this->memberSettlement($id);
+
+                MemberExit::create([
+                    'member_id'        => $member->id,
+                    'member_name'      => $member->name,
+                    'mobile'           => $member->mobile,
+                    'total_deposit'    => $s['totalDeposit'],
+                    'total_profit'     => $s['totalProfit'],
+                    'deduction_amount' => $s['deduction'],
+                    'profit_paid'      => $s['profitPaid'],
+                    'registration_fee' => $s['registrationFee'],
+                    'paid_amount'      => $s['grandTotal'],
+                    'exit_date'        => date('Y-m-d'),
+                    'status'           => 'active',
+                ]);
+            }
+
             // Delete all deposit records for this member
             Deposit::where('member_id', $id)->delete();
-
-            // Delete member image if exists
-            if (File::exists(public_path('uploads/member/' . $member->image_link))) {
-                File::delete(public_path('uploads/member/' . $member->image_link));
-            }
 
             // Delete member and associated user
             $member->delete();
@@ -384,14 +463,31 @@ class UserController extends Controller
 
             DB::commit();
 
-            Session::flash('message', 'Deleted Permanently!');
-            return redirect()->route('admin.member.inactive');
+            // Delete member image only after the DB changes are committed
+            if ($member->image_link && File::exists(public_path('uploads/member/' . $member->image_link))) {
+                File::delete(public_path('uploads/member/' . $member->image_link));
+            }
+
+            Cache::forget('dashboard_totals');
+
+            Session::flash('message', 'Deleted Permanently! Settlement saved in Left Members.');
+            return redirect()->route('admin.member.exits');
 
         } catch (\Exception $e) {
             DB::rollback();
             Session::flash('danger', 'Error: ' . $e->getMessage());
             return redirect()->back();
         }
+    }
+
+    public function exits()
+    {
+        $pageTitle = "Left Members";
+        $ModuleTitle = "Member Information";
+
+        $data = MemberExit::orderBy('exit_date', 'desc')->orderBy('id', 'desc')->get();
+
+        return view("User::user.exits", compact('pageTitle', 'ModuleTitle', 'data'));
     }
 
         /**

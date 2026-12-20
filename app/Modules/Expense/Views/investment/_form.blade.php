@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\URL;
             <div class="form-group">
                 {!! Form::label('amount', 'Investment Amount', ['class' => 'col-form-label']) !!}
                 <span style="color: red">*</span>
-                {!! Form::text('amount', old('amount'), ['id'=>'amount','class'=>'form-control','placeholder'=>'Enter Investment Amount']) !!}
+                {!! Form::text('amount', old('amount'), ['id'=>'amount','class'=>'form-control','placeholder'=>'e.g. 100000 or 1,00,000','inputmode'=>'decimal']) !!}
                 <span style="color: red">{!! $errors->first('amount') !!}</span>
             </div>
         </div>
@@ -41,7 +41,8 @@ use Illuminate\Support\Facades\URL;
         <div class="col-md-3">
             <div class="form-group">
                 {!! Form::label('investment_date', 'Investment Date', ['class' => 'col-form-label']) !!}
-                {!! Form::date('investment_date', old('investment_date', date('Y-m-d')), ['id'=>'investment_date','class'=>'form-control']) !!}
+                {{-- On edit show the saved date (not today), otherwise saving an edit silently changed the date --}}
+                {!! Form::date('investment_date', old('investment_date', isset($data) && $data->investment_date ? $data->investment_date->format('Y-m-d') : date('Y-m-d')), ['id'=>'investment_date','class'=>'form-control']) !!}
                 <span style="color: red">{!! $errors->first('investment_date') !!}</span>
             </div>
         </div>
@@ -94,6 +95,18 @@ use Illuminate\Support\Facades\URL;
     <div class="row">
         <div class="col-md-6 offset-md-6">
             {!! Form::submit('Save changes', ['class'=>'btn btn-primary pull-right btn-sm font-10 m-t-15']) !!}
+            <script>
+                // Prevent a double click from saving the same investment twice
+                (function (form) {
+                    if (!form) return;
+                    form.addEventListener('submit', function () {
+                        form.querySelectorAll('[type=submit]').forEach(function (b) {
+                            b.disabled = true;
+                            b.value = 'Saving...';
+                        });
+                    });
+                })(document.currentScript.closest('form'));
+            </script>
         </div>
     </div>
 </div>

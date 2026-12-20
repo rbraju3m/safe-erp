@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Modules\Expense\Models\Investment;
 use Illuminate\Http\Request;
 use App\Modules\User\Models\Member;
+use App\Modules\User\Models\MemberExit;
 use App\Modules\Deposit\Models\Deposit;
 use App\Modules\Expense\Models\Expense;
 use App\Modules\Bank\Models\Bank;
@@ -81,6 +82,11 @@ class HomeController extends Controller
 
     public function index()
     {
+        // A value cached before the member-exit keys existed would break the view; drop it once.
+        if (($cached = Cache::get('dashboard_totals')) && !array_key_exists('totalExitProfitPaid', $cached)) {
+            Cache::forget('dashboard_totals');
+        }
+
         $totals = Cache::remember('dashboard_totals', 300, function () {
             return [
                 'totalMember'     => Member::where('status', 'active')->count(),
@@ -89,6 +95,10 @@ class HomeController extends Controller
                 'totalInvestment' => Investment::where('status', 'active')->sum('amount'),
                 'totalBankProfit' => Bank::where(['status' => 'active', 'type' => 'profit'])->sum('amount'),
                 'totalBankExpense'=> Bank::where(['status' => 'active', 'type' => 'expense'])->sum('amount'),
+                // Members who left: the profit actually paid out leaves the pool; the registration fee
+                // (deleted along with their deposits) stays in it.
+                'totalExitProfitPaid'      => MemberExit::where('status', 'active')->sum('profit_paid'),
+                'totalExitRegistrationFee' => MemberExit::where('status', 'active')->sum('registration_fee'),
             ];
         });
 

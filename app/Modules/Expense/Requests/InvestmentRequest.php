@@ -13,21 +13,40 @@ class InvestmentRequest extends FormRequest
     }
 
     /**
+     * Accept amounts typed as 1,00,000 / 100,000 / "500000 " — strip separators before validating.
+     */
+    protected function prepareForValidation()
+    {
+        if ($this->has('amount')) {
+            $this->merge([
+                'amount' => str_replace([',', ' '], '', (string) $this->input('amount')),
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array
      */
     public function rules()
     {
-
         return [
-            'project_id' => 'required',
-            'name' => 'required',
-            'amount' => 'required',
-            'investment_date' => 'required',
-            'status' => 'required',
+            'project_id'      => 'required|exists:projects,id',
+            'name'            => 'required|string|max:255',
+            'amount'          => 'required|numeric|min:0.01|max:9999999999',
+            'investment_date' => 'required|date',
+            'status'          => 'required|in:active,inactive',
+            'note'            => 'nullable|string',
+            'image'           => 'nullable|image|max:5120',
         ];
-
     }
 
+    public function messages()
+    {
+        return [
+            'amount.numeric' => 'Amount must be a number (e.g. 100000 or 1,00,000).',
+            'image.max'      => 'Image size must be less than 5MB.',
+        ];
+    }
 }

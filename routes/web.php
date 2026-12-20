@@ -15,6 +15,7 @@
 //     return view('welcome');
 // });
 
-Auth::routes();
+// Public sign-up is off: members are created by an Admin (Member > Add Member).
+Auth::routes(['register' => false]);
 
 Route::get('/admin-dashboard', 'HomeController@index')->name('admin-dashboard');
