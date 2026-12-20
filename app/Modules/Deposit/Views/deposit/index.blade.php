@@ -81,7 +81,7 @@ use App\Modules\User\Models\User;
                                                 <img src="{{ URL::to('uploads/member/'.$values->image_link) }}" class="img-circle" style="width:50px;height:50px;" alt="User Image"><br>
                                                 {{ $values->name }}<br>{{ $values->mobile }}
                                             </td>
-                                            <td style="vertical-align: middle;">{{ $values->amount }}</td>
+                                            <td style="vertical-align: middle;" class="text-right" data-order="{{ $values->amount }}">{{ number_format($values->amount, 2) }}</td>
                                             <td style="vertical-align: middle;">
                                                 {{ $values->amount == 2100 ? 'Monthly With Due' : $values->type }}
                                             </td>
@@ -90,7 +90,7 @@ use App\Modules\User\Models\User;
                                             <td style="vertical-align: middle;">
                                                 {{ $values->payment_time }}<br>
                                                 {{ $values->payment_day }}<br>
-                                                {{ $values->payment_date }}
+                                                Paid: {{ $values->payment_date ? date('d-m-Y', strtotime($values->payment_date)) : '' }}
                                             </td>
                                             <td style="vertical-align: middle;">
                                                 <img src="{{ URL::to('uploads/member/'.$values->created_image_link) }}" class="img-circle" style="width:50px;height:50px;" alt="User Image"><br>

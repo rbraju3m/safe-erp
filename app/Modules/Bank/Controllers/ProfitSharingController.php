@@ -51,10 +51,7 @@ class ProfitSharingController extends Controller
         $ModuleTitle = "Profit Sharing Information";
         $input = null;
 
-        $activeMember = Member::orderBy('id','desc')
-            ->where('status','active')
-            ->pluck('name','id')
-            ->all();
+        $activeMember = $this->shareableMembers();
 
         return view("Bank::profit-sharing.create", compact('pageTitle','ModuleTitle','activeMember','input'));
     }
@@ -73,11 +70,11 @@ class ProfitSharingController extends Controller
         }
 
         $input = ['year' => $year, 'member_id' => $skipIds];
-        $activeMember = Member::orderBy('id','desc')->where('status','active')->pluck('name','id')->all();
+        $activeMember = $this->shareableMembers();
 
         $calc = $this->calculate($year, $skipIds);
         if ($calc['netAmount'] <= 0) {
-            return redirect()->back()->with('danger', "No deposits found up to {$year}; nothing to share.");
+            return redirect()->back()->with('danger', "No member deposits found up to {$year}; nothing to share.");
         }
 
         return view("Bank::profit-sharing.create", array_merge(
@@ -90,49 +87,53 @@ class ProfitSharingController extends Controller
      * The one place the yearly profit sharing is worked out. Both the preview and the save use
      * it, so what is stored never depends on numbers posted back from the browser.
      *
-     * Net profit = bank profit of the year + leaving members' forfeited 50% − bank expense − other expense.
-     * Each member's share = net profit × (member's deposits 2019..year − 100 registration)
-     *                       ÷ (all active deposits 2019..year − 100 × number of members sharing).
-     * (Same formula as before; only moved here from the Blade view.)
+     * Net profit = bank profit dated in the year + leaving members' forfeited 50% that year
+     *              − bank expense − other expense dated in the year.
+     * Sharing members = every member who hasn't left (active or inactive), minus any skipped.
+     * Member capital  = the member's active deposits for 2019..year, registration fee excluded.
+     * Share           = net profit × member capital ÷ total capital of the sharing members,
+     *                   so 100% of the net profit is handed out.
+     * (Years saved before 2026-12-21 used: divisor = all active deposits − 100 × members, with a
+     * flat 100 subtracted from each member, which left ~15% unassigned. Those years are not changed.)
      */
     private function calculate($year, array $skipIds)
     {
-        $profitMember = Member::orderBy('id','desc')
-            ->where('status','active')
+        $candidates = Member::whereIn('status', ['active', 'inactive'])
             ->whereNotIn('id', $skipIds ?: [0])
-            ->pluck('name','id')
+            ->orderBy('name')
+            ->pluck('name', 'id')
             ->all();
 
-        $totalBankProfit = (float) Bank::where('status','active')
-            ->where('type','profit')
-            ->where('ex_date', 'like', '%' . $year . '%')
-            ->sum('amount');
-        $totalBankExpense = (float) Bank::where('status','active')
-            ->where('type','Expense')
-            ->where('ex_date', 'like', '%' . $year . '%')
-            ->sum('amount');
-        $otherExpense = (float) Expense::where('status','active')
-            ->where('ex_date', 'like', '%' . $year . '%')
-            ->sum('amount');
+        $totalBankProfit = (float) Bank::where('status', 'active')->where('type', 'Profit')
+            ->whereYear('ex_date', $year)->sum('amount');
+        $totalBankExpense = (float) Bank::where('status', 'active')->where('type', 'Expense')
+            ->whereYear('ex_date', $year)->sum('amount');
+        $otherExpense = (float) Expense::where('status', 'active')
+            ->whereYear('ex_date', $year)->sum('amount');
         // Forfeited 50% profit of members who left this year: shared with the remaining members.
         $exitDeduction = MemberExit::deductionForYear($year);
 
         $netProfit = $totalBankProfit + $exitDeduction - ($otherExpense + $totalBankExpense);
 
-        $Deposit = (float) Deposit::where('status', 'active')->whereBetween('year', [2019, $year])->sum('amount');
-        $netAmount = $Deposit - count($profitMember) * 100;
-
-        $memberDeposits = Deposit::where('status', 'active')
+        $capital = Deposit::where('status', 'active')
+            ->where('type', '!=', 'Registration')
             ->whereBetween('year', [2019, $year])
-            ->whereIn('member_id', array_keys($profitMember) ?: [0])
+            ->whereIn('member_id', array_keys($candidates) ?: [0])
             ->groupBy('member_id')
             ->select('member_id', DB::raw('SUM(amount) as total'))
             ->pluck('total', 'member_id');
 
+        // Only members with money in the pool share.
+        $profitMember = array_filter($candidates, fn ($id) => (float) ($capital[$id] ?? 0) > 0, ARRAY_FILTER_USE_KEY);
+        $netAmount = 0.0;
+        foreach ($profitMember as $id => $name) {
+            $netAmount += (float) $capital[$id];
+        }
+
         $members = [];
         $totalPersonProfit = 0;
         foreach ($profitMember as $id => $name) {
-            $deposit = (float) ($memberDeposits[$id] ?? 0) - 100;
+            $deposit = (float) $capital[$id];
             $profit = $netAmount > 0 ? $netProfit * $deposit / $netAmount : 0;
             $members[$id] = ['name' => $name, 'deposit' => $deposit, 'profit' => $profit];
             $totalPersonProfit += $profit;
@@ -140,6 +141,14 @@ class ProfitSharingController extends Controller
 
         return compact('profitMember','totalBankProfit','totalBankExpense','otherExpense',
             'exitDeduction','netProfit','netAmount','members','totalPersonProfit');
+    }
+
+    /** Members who can share (not left), for the "skip" picker. Inactive ones are labelled. */
+    private function shareableMembers()
+    {
+        return Member::whereIn('status', ['active', 'inactive'])->orderBy('name')->get(['id', 'name', 'status'])
+            ->mapWithKeys(fn ($m) => [$m->id => $m->name . ($m->status === 'inactive' ? ' (inactive)' : '')])
+            ->all();
     }
 
     private function skipIds($ids)
@@ -155,19 +164,19 @@ class ProfitSharingController extends Controller
         $response['totalBankProfit'] = Bank::orderBy('id','desc')
                                         ->where('status','active')
                                         ->where('type','profit')
-                                        ->where('expense_year',$year)
+                                        ->whereYear('ex_date',$year)
                                         ->select('*')
                                         ->sum('amount');
         $response['totalBankExpense'] = Bank::orderBy('id','desc')
                                 ->where('status','active')
                                 ->where('type','Expense')
-                                ->where('expense_year',$year)
+                                ->whereYear('ex_date',$year)
                                 ->select('*')
                                 ->sum('amount');
 
         $response['otherExpense'] = Expense::orderBy('id','desc')
                                     ->where('status','active')
-                                    ->where('expense_year',$year)
+                                    ->whereYear('ex_date',$year)
                                     ->select('*')
                                     ->sum('amount');
         $response['exitDeduction'] = MemberExit::deductionForYear($year);

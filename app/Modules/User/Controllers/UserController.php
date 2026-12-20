@@ -185,6 +185,11 @@ class UserController extends Controller
 
         $input = $request->all();
 
+        // A member who left stays 'left'; settle-and-leave is the only way in or out of that state.
+        if ($member->status === 'left') {
+            $input['status'] = 'left';
+        }
+
         // Only an Admin may change role, status or member number. A member editing their own
         // profile keeps the stored values whatever the form posts.
         if (Auth::user()->type !== 'Admin') {
@@ -250,6 +255,9 @@ class UserController extends Controller
             DB::commit();
 
             Session::flash('message', 'Successfully updated!');
+            if ($input['status'] === 'left') {
+                return redirect()->route('admin.member.exits');
+            }
             return $input['status'] === 'active'
                 ? redirect()->route('admin.member.index')
                 : redirect()->route('admin.member.inactive');
@@ -265,8 +273,12 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             $member = Member::findOrFail($id);
+            if ($member->status !== 'active') {
+                DB::rollback();
+                Session::flash('danger', 'Only an active member can be made inactive.');
+                return redirect()->back();
+            }
             $member->status = 'inactive';
-            $member->updated_by = Auth::user()->id;
             $member->save();
 
             DB::commit();
@@ -300,11 +312,14 @@ class UserController extends Controller
     {
         DB::beginTransaction();
         try {
-            // Update member status to active
-            Member::where('id', $id)->update([
-                'status' => 'active',
-                'updated_by' => Auth::user()->id,
-            ]);
+            $member = Member::findOrFail($id);
+            if ($member->status !== 'inactive') {
+                DB::rollback();
+                Session::flash('danger', 'Only an inactive member can be rolled back.');
+                return redirect()->back();
+            }
+            $member->status = 'active';
+            $member->save();
 
             DB::commit();
 
@@ -373,104 +388,99 @@ class UserController extends Controller
         ];
     }
 
+    /** Confirm page for removing a member: shows the settlement. Read-only. */
     public function delete($id)
     {
-        DB::beginTransaction();
-
-        try {
-            $member = Member::findOrFail($id); // Throws 404 if not found
-            $depositeCount = Deposit::where('member_id', $id)->count();
-
-            if ($depositeCount == 0) {
-                // Delete member image if exists
-                if (File::exists(public_path('uploads/member/' . $member->image_link))) {
-                    File::delete(public_path('uploads/member/' . $member->image_link));
-                }
-
-                // Delete member and user
-                $member->delete();
-                User::where('user_id', $id)->delete();
-
-                DB::commit();
-
-                Session::flash('message', 'Deleted Successfully!');
-                return redirect()->route('admin.member.inactive');
-            } else {
-                DB::rollback(); // nothing written; close the transaction
-
-                $settlement = $this->memberSettlement($id);
-                extract($settlement);
-
-                $pageTitle = "Confirm Deletion"; // Add meaningful titles
-                $ModuleTitle = "Member Information";
-
-                return view("User::user.deleteconfirm", compact(
-                    'pageTitle',
-                    'ModuleTitle',
-                    'depositArray',
-                    'totalDeposit',
-                    'profitArray',
-                    'totalProfit',
-                    'deduction',
-                    'grandTotal',
-                    'member'
-                ));
-            }
-
-        } catch (\Exception $e) {
-            DB::rollback();
-            Session::flash('danger', 'Error: ' . $e->getMessage());
-            return redirect()->back();
+        $member = Member::findOrFail($id);
+        if ($member->status === 'left') {
+            Session::flash('danger', 'This member has already left.');
+            return redirect()->route('admin.member.exits');
         }
+
+        extract($this->memberSettlement($id));
+        $hasHistory = $this->memberHasHistory($id);
+
+        $pageTitle = $hasHistory ? "Confirm Settlement" : "Confirm Deletion";
+        $ModuleTitle = "Member Information";
+
+        return view("User::user.deleteconfirm", compact(
+            'pageTitle', 'ModuleTitle', 'depositArray', 'totalDeposit', 'profitArray',
+            'totalProfit', 'deduction', 'grandTotal', 'registrationFee', 'member', 'hasHistory'
+        ));
     }
 
+    /** True if the member has any deposit or profit-sharing row, i.e. something that must be kept. */
+    private function memberHasHistory($id)
+    {
+        return Deposit::where('member_id', $id)->exists()
+            || ProfitDistributeMember::where('member_id', $id)->exists();
+    }
 
+    /**
+     * Remove a member.
+     * - With deposits or profit history: settle. A member_exits row records what is paid out; their
+     *   deposits (except the registration fee, which the society keeps) are marked 'refunded'; the
+     *   member is marked 'left' and their login removed. Deposit and profit history stay, so past
+     *   years' totals never change when someone leaves.
+     * - With no history at all (e.g. added by mistake): deleted outright.
+     */
     public function permanentDelete($id)
     {
         DB::beginTransaction();
 
         try {
-            // Find member
-            $member = Member::findOrFail($id);
-
-            // Keep a settlement record before the deposits (and, via FK cascade, the
-            // profit_distribute_member rows) are gone. The dashboard subtracts profit_paid and
-            // profit sharing redistributes deduction_amount, so no manual Bank Profit entry is needed.
-            if (Deposit::where('member_id', $id)->exists()) {
-                $s = $this->memberSettlement($id);
-
-                MemberExit::create([
-                    'member_id'        => $member->id,
-                    'member_name'      => $member->name,
-                    'mobile'           => $member->mobile,
-                    'total_deposit'    => $s['totalDeposit'],
-                    'total_profit'     => $s['totalProfit'],
-                    'deduction_amount' => $s['deduction'],
-                    'profit_paid'      => $s['profitPaid'],
-                    'registration_fee' => $s['registrationFee'],
-                    'paid_amount'      => $s['grandTotal'],
-                    'exit_date'        => date('Y-m-d'),
-                    'status'           => 'active',
-                ]);
+            $member = Member::lockForUpdate()->findOrFail($id);
+            if ($member->status === 'left') {
+                DB::rollback();
+                Session::flash('danger', 'This member has already left.');
+                return redirect()->route('admin.member.exits');
             }
 
-            // Delete all deposit records for this member
-            Deposit::where('member_id', $id)->delete();
+            if (!$this->memberHasHistory($id)) {
+                $member->delete();
+                User::where('user_id', $id)->delete();
+                DB::commit();
 
-            // Delete member and associated user
-            $member->delete();
+                if ($member->image_link && File::exists(public_path('uploads/member/' . $member->image_link))) {
+                    File::delete(public_path('uploads/member/' . $member->image_link));
+                }
+                Session::flash('message', 'Member deleted (they had no deposits or profit history).');
+                return redirect()->route('admin.member.inactive');
+            }
+
+            $s = $this->memberSettlement($id);
+
+            // The dashboard subtracts profit_paid; the refunded deposits drop out of the active
+            // totals; profit sharing gives deduction_amount to the remaining members this year.
+            MemberExit::create([
+                'member_id'         => $member->id,
+                'member_name'       => $member->name,
+                'mobile'            => $member->mobile,
+                'total_deposit'     => $s['totalDeposit'],
+                'total_profit'      => $s['totalProfit'],
+                'deduction_amount'  => $s['deduction'],
+                'profit_paid'       => $s['profitPaid'],
+                'registration_fee'  => $s['registrationFee'],
+                'deposits_retained' => true,
+                'paid_amount'       => $s['grandTotal'],
+                'exit_date'         => date('Y-m-d'),
+                'status'            => 'active',
+            ]);
+
+            Deposit::where('member_id', $id)
+                ->where('status', 'active')
+                ->where('type', '!=', 'Registration')
+                ->update(['status' => 'refunded', 'updated_by' => Auth::id(), 'updated_at' => now()]);
+
+            $member->status = 'left';
+            $member->save();
             User::where('user_id', $id)->delete();
 
             DB::commit();
-
-            // Delete member image only after the DB changes are committed
-            if ($member->image_link && File::exists(public_path('uploads/member/' . $member->image_link))) {
-                File::delete(public_path('uploads/member/' . $member->image_link));
-            }
-
             Cache::forget('dashboard_totals');
 
-            Session::flash('message', 'Deleted Permanently! Settlement saved in Left Members.');
+            Session::flash('message', 'Settled. ' . $member->name . ' is now in Left Members; pay out '
+                . number_format($s['grandTotal'], 2) . '.');
             return redirect()->route('admin.member.exits');
 
         } catch (\Exception $e) {
@@ -613,14 +623,14 @@ class UserController extends Controller
         $startYear = 2019;
         $endYear   = 2027;
 
-        $data = Deposit::join('member', 'member.id', '=', 'deposit.member_id')
-            ->where('deposit.member_id', $id)
-            ->whereBetween('deposit.year', [$startYear, $endYear])
+        $data = Deposit::join('member', 'member.id', '=', 'deposite.member_id')
+            ->where('deposite.member_id', $id)
+            ->whereBetween('deposite.year', [$startYear, $endYear])
             ->where('member.status', 'active')
-            ->where('deposit.status', 'active')
-            ->select('member.name', 'member.mobile', 'member.image_link', 'deposit.*')
-            ->orderBy('deposit.year', 'desc')
-            ->orderBy('deposit.month', 'desc')
+            ->where('deposite.status', 'active')
+            ->select('member.name', 'member.mobile', 'member.image_link', 'deposite.*')
+            ->orderBy('deposite.year', 'desc')
+            ->orderBy('deposite.month', 'desc')
             ->get();
 
         // Calculate total

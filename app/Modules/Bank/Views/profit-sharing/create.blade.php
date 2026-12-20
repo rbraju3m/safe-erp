@@ -61,7 +61,7 @@
 
                 <div class="col-md-6">
                     <div class="form-group">
-                        {!! Form::label(' Member', 'Member ( Choose if you want to skip this member )', array('class' => 'col-form-label')) !!}
+                        {!! Form::label(' Member', 'Skip members (optional) - a skipped member gets no share and their deposits are left out, so their portion goes to the others', array('class' => 'col-form-label')) !!}
 
                         {!! Form::Select('member_id[]',$activeMember,$input['member_id'] ?? null,['id'=>'member_id', 'class'=>'form-control select2',"multiple"=>"multiple"]) !!}
                         <span style="color: red">{!! $errors->first('member_id') !!}</span>
@@ -129,7 +129,7 @@
                                 <tr>
                                     <th>SL</th>
                                     <th width="40%">Name</th>
-                                    <th width="30%">Total Amount</th>
+                                    <th width="30%">Deposits 2019&ndash;{{$input['year']}} <small>(excl. registration)</small></th>
                                     <th width="30%">Profit</th>
                                 </tr>
                                 @foreach($members as $id => $row)
@@ -147,6 +147,10 @@
                                     <th>{{number_format($totalPersonProfit,2)}}</th>
                                 </tr>
                             </table>
+                            <p class="text-muted" style="font-size: 12px;">
+                                Each member's profit = Net Profit &times; their deposits &divide; total deposits of the members above
+                                ({{number_format($netAmount,2)}}), so the whole Net Profit is shared. Members who have left are not included.
+                            </p>
                        </div>
                        <div class="row">
                            <div class="col-md-6">

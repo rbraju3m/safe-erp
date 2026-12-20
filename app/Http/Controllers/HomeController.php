@@ -82,23 +82,25 @@ class HomeController extends Controller
 
     public function index()
     {
-        // A value cached before the member-exit keys existed would break the view; drop it once.
-        if (($cached = Cache::get('dashboard_totals')) && !array_key_exists('totalExitProfitPaid', $cached)) {
+        // A value cached by an older version of this method would be wrong; drop it once.
+        if (($cached = Cache::get('dashboard_totals')) && ($cached['version'] ?? 0) < 2) {
             Cache::forget('dashboard_totals');
         }
 
         $totals = Cache::remember('dashboard_totals', 300, function () {
             return [
+                'version'         => 2,
                 'totalMember'     => Member::where('status', 'active')->count(),
                 'totalDeposit'    => Deposit::where('status', 'active')->sum('amount'),
                 'totalExpense'    => Expense::where('status', 'active')->sum('amount'),
                 'totalInvestment' => Investment::where('status', 'active')->sum('amount'),
                 'totalBankProfit' => Bank::where(['status' => 'active', 'type' => 'profit'])->sum('amount'),
                 'totalBankExpense'=> Bank::where(['status' => 'active', 'type' => 'expense'])->sum('amount'),
-                // Members who left: the profit actually paid out leaves the pool; the registration fee
-                // (deleted along with their deposits) stays in it.
+                // Members who left: the profit actually paid out leaves the pool. Their deposit refund
+                // needs no term: refunded deposits are no longer 'active'. Older exits deleted the deposits
+                // including the registration fee the society kept, so that fee is added back for them only.
                 'totalExitProfitPaid'      => MemberExit::where('status', 'active')->sum('profit_paid'),
-                'totalExitRegistrationFee' => MemberExit::where('status', 'active')->sum('registration_fee'),
+                'totalExitRegistrationFee' => MemberExit::where('status', 'active')->where('deposits_retained', false)->sum('registration_fee'),
             ];
         });
 

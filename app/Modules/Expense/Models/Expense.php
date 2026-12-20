@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use App;
 use Auth;
 class Expense extends Model {
+    use \App\Support\ClearsDashboardCache;
+
 
     protected $table = 'expense';
     protected $fillable = [

@@ -63,7 +63,16 @@ use Illuminate\Support\Facades\URL;
     </div>
 
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-3">
+            <div class="form-group">
+                {!! Form::label('payment_date', 'Payment Date', ['class' => 'col-form-label']) !!}
+                <span style="color: red">*</span>
+                {!! Form::date('payment_date', old('payment_date', isset($data) && $data->payment_date ? $data->payment_date : date('Y-m-d')), ['id'=>'payment_date','class'=>'form-control','max'=>date('Y-m-d')]) !!}
+                <span style="color: red">{!! $errors->first('payment_date') !!}</span>
+            </div>
+        </div>
+
+        <div class="col-md-3">
             <div class="form-group">
                 {!! Form::label('note', 'Note (If any)', ['class' => 'col-form-label']) !!}
                 {!! Form::textarea('note', old('note'), ['id'=>'note','class'=>'form-control note','title'=>'Enter note','rows'=>'2']) !!}
@@ -75,7 +84,7 @@ use Illuminate\Support\Facades\URL;
             <div class="form-group">
                 {!! Form::label('amount', 'Amount', ['class' => 'col-form-label']) !!}
                 <span style="color: red">*</span>
-                {!! Form::text('amount', old('amount'), ['id'=>'amount','class'=>'form-control']) !!}
+                {!! Form::text('amount', old('amount', isset($data) ? (float) $data->amount : null), ['id'=>'amount','class'=>'form-control','placeholder'=>'e.g. 2000']) !!}
                 <span style="color: red">{!! $errors->first('amount') !!}</span>
             </div>
         </div>

@@ -23,7 +23,7 @@
             </div>
             <div class="box-body table-responsive no-padding">
                 <table class="table table-bordered table-striped text-center">
-                    <h1 class="text-center">Delete confirmation</h1>
+                    <h1 class="text-center">{{ $hasHistory ? 'Settlement (member leaving)' : 'Delete confirmation' }}</h1>
                     <tr>
                         <th>Name</th>
                         <td>{{$member->name}}</td>
@@ -62,14 +62,26 @@
                     </tr>
                     <tr>
                         <td colspan="2" class="text-muted" style="font-size: 12px;">
-                            The deduction amount is shared automatically with the remaining members in this year's profit sharing.
-                            Do <strong>not</strong> add it as a Bank Profit entry &mdash; it is already part of bank profit.
+                            @if($hasHistory)
+                                Grand Total is what the member is paid. The deduction is shared automatically with the remaining
+                                members in this year's profit sharing &mdash; do <strong>not</strong> add it as a Bank Profit entry.
+                                The registration fee ({{ number_format($registrationFee, 2) }}) is kept by the society.
+                                Their deposits are marked <em>refunded</em> and their profit history is kept; the member moves to Left Members.
+                            @else
+                                This member has no deposits or profit history, so the record is deleted completely.
+                            @endif
                         </td>
                     </tr>
                     <tr>
                         <td colspan="2">
-
-                            @include('backend.layout.post_button', ['action' => route('admin.member.permanentDelete', $member->id), 'confirm' => 'Are you sure to Delete?', 'title' => 'Permanent Delete', 'class' => '', 'style' => 'border: 1px solid;padding: 2px 5px;margin-left: 5px;background-color: red;color: #0a0a0a', 'icon' => 'fa-ban', 'label' => 'Parmanent Delete'])
+                            @include('backend.layout.post_button', [
+                                'action'  => route('admin.member.permanentDelete', $member->id),
+                                'confirm' => $hasHistory ? 'Settle this member and mark as left? Pay out '.number_format($grandTotal, 2).'.' : 'Delete this member completely?',
+                                'title'   => $hasHistory ? 'Settle & mark as left' : 'Delete',
+                                'style'   => 'border: 1px solid;padding: 2px 5px;margin-left: 5px;background-color: red;color: #0a0a0a',
+                                'icon'    => 'fa-sign-out',
+                                'label'   => $hasHistory ? 'Settle & mark as left' : 'Delete',
+                            ])
                         </td>
                     </tr>
                 </table>

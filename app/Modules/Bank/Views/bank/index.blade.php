@@ -64,7 +64,7 @@
                                             <br>{{ $values->name }}
                                         </td>
                                         <td style="vertical-align: middle;">{{ $values->type }}</td>
-                                        <td style="vertical-align: middle;">{{ $values->amount }}</td>
+                                        <td style="vertical-align: middle;" class="text-right" data-order="{{ $values->amount }}">{{ number_format($values->amount, 2) }}</td>
                                         <td style="vertical-align: middle;">{{ \Carbon\Carbon::parse($values->ex_date)->format('d-M-Y') }}</td>
                                         <td style="vertical-align: middle;">{{ $values->note }}</td>
                                         <td style="vertical-align: middle;">

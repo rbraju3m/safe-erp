@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Auth;
 
 class MemberExit extends Model {
+    use \App\Support\ClearsDashboardCache;
+
 
     protected $table = 'member_exits';
     protected $fillable = [
@@ -17,6 +19,7 @@ class MemberExit extends Model {
         'deduction_amount',
         'profit_paid',
         'registration_fee',
+        'deposits_retained',
         'paid_amount',
         'exit_date',
         'note',

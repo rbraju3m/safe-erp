@@ -161,6 +161,6 @@ class BackfillMemberExits extends Command
             - Bank::where(['status' => 'active', 'type' => 'expense'])->sum('amount')
             - Investment::where('status', 'active')->sum('amount')
             - MemberExit::where('status', 'active')->sum('profit_paid')
-            + MemberExit::where('status', 'active')->sum('registration_fee');
+            + MemberExit::where('status', 'active')->where('deposits_retained', false)->sum('registration_fee');
     }
 }

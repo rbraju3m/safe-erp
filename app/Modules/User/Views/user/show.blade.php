@@ -109,10 +109,10 @@ use App\Modules\User\Models\User;
                                                 <tr>
                                                     <td>{{ $total_rows }}</td>
                                                     <td>{{ $values->month }}-{{ $values->year }}</td>
-                                                    <td>{{ $values->amount }}</td>
+                                                    <td class="text-right">{{ number_format($values->amount, 2) }}</td>
                                                     <td>{{ $values->type }}</td>
                                                     <td>{{ $values->note }}</td>
-                                                    <td>{{ $values->payment_date }}</td>
+                                                    <td>{{ $values->payment_date ? date('d-m-Y', strtotime($values->payment_date)) : '' }}</td>
                                                         <?php
                                                         $name = User::where('id', $values->created_by)
                                                             ->select('name','image_link')

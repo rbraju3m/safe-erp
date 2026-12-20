@@ -64,6 +64,8 @@ These three are **POST** routes inside the module's `Route::middleware('admin')`
 
 When adding queries against these models, always filter `where('status','active')` for live data.
 
+Two extra statuses exist for members who leave: `member.status = 'left'` and `deposite.status = 'refunded'`. "Permanent delete" of a member with any deposit or profit history does not delete: it writes a `member_exits` settlement row, marks their non-registration deposits `refunded`, marks the member `left` and removes their login. Deposits and `profit_distribute_member` rows reference `member` with `ON DELETE RESTRICT`, so history can't be wiped by deleting a member. Amounts are `DECIMAL(14,2)` and `ex_date` / `payment_date` are `DATE` columns: filter years with `whereYear('ex_date', …)`, not `LIKE` or the `expense_year` entry stamp. Models the dashboard reads use `App\Support\ClearsDashboardCache`; bulk `->update()` calls must `Cache::forget('dashboard_totals')` themselves.
+
 ### Audit fields via model `boot()`
 
 Domain models override `boot()` to auto-populate `created_by` / `updated_by` from `Auth::user()->id` on `creating`/`updating` events (see `app/Modules/Bank/Models/Bank.php` for the canonical pattern). Do not set these manually in controllers — but do include them in `$fillable`.

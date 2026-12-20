@@ -77,14 +77,14 @@ class DepositController extends Controller
 
     public function store(DepositRequest $request)
     {
-        $input = $request->all();
+        $input = $request->validated();
 
-        // Add payment timestamps
-        $input['payment_date'] = now()->format('d-m-Y');       // current date
-        $input['payment_day'] = now()->format('l');            // day of the week
-        $input['payment_month'] = now()->format('F');          // month name
-        $input['payment_year'] = now()->format('Y');           // year
-        $input['payment_time'] = now()->format('h:i:sa');      // current time
+        // payment_date is the day the money was paid (from the form). The other payment_* fields
+        // record when the entry was typed in.
+        $input['payment_day'] = now()->format('l');
+        $input['payment_month'] = now()->format('F');
+        $input['payment_year'] = now()->format('Y');
+        $input['payment_time'] = now()->format('h:i:sa');
 
         DB::beginTransaction();
 
@@ -121,8 +121,9 @@ class DepositController extends Controller
         // Find deposit by ID, fail if not found
         $data = Deposit::findOrFail($id);
 
-        // Get all active members sorted by name
-        $member = Member::where('status', 'active')
+        // Active members, plus this deposit's own member even if inactive, so saving the form
+        // can't silently move the deposit to someone else.
+        $member = Member::where(fn ($q) => $q->where('status', 'active')->orWhere('id', $data->member_id))
             ->orderBy('name', 'asc')
             ->pluck('name', 'id')
             ->toArray();
@@ -137,12 +138,9 @@ class DepositController extends Controller
         $deposit = Deposit::findOrFail($id);
 
         // Prepare input data
-        $input = $request->all();
-        $input['payment_date'] = date("d-m-Y");
-        $input['payment_day'] = date("l");
-        $input['payment_month'] = date("F");
-        $input['payment_year'] = date("Y");
-        $input['payment_time'] = date("h:i:sa");
+        // Only the form fields change. The payment date is whatever the form says (it shows the
+        // stored date), so editing a deposit no longer resets it to today.
+        $input = $request->validated();
 
         DB::beginTransaction();
 
@@ -172,6 +170,11 @@ class DepositController extends Controller
 
         try {
             $deposit = Deposit::findOrFail($id);
+            if ($deposit->status !== 'active') {
+                DB::rollback();
+                Session::flash('danger', 'Only an active deposit can be made inactive.');
+                return redirect()->back();
+            }
 
             $deposit->update([
                 'status' => 'inactive',
@@ -217,6 +220,11 @@ class DepositController extends Controller
 
         try {
             $deposit = Deposit::findOrFail($id);
+            if ($deposit->status !== 'inactive') {
+                DB::rollback();
+                Session::flash('danger', 'Only an inactive deposit can be rolled back.');
+                return redirect()->back();
+            }
 
             $deposit->update([
                 'status' => 'active',
@@ -243,6 +251,13 @@ class DepositController extends Controller
 
         try {
             $deposit = Deposit::findOrFail($id);
+            // Only a deposit already moved to the inactive list (an entry made by mistake) can be
+            // deleted. Refunded deposits are history of a member who left and stay.
+            if ($deposit->status !== 'inactive') {
+                DB::rollback();
+                Session::flash('danger', 'Only an inactive deposit can be deleted.');
+                return redirect()->back();
+            }
 
             $deposit->delete();
 

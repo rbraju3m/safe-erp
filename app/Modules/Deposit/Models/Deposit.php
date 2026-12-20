@@ -8,6 +8,8 @@ use App;
 use Auth;
 
 class Deposit extends Model {
+    use \App\Support\ClearsDashboardCache;
+
 
     protected $table = 'deposite';
     protected $fillable = [

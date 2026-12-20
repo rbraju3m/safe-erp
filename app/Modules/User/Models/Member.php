@@ -8,6 +8,8 @@ use App;
 use Auth;
 
 class Member extends Model {
+    use \App\Support\ClearsDashboardCache;
+
 
     protected $table = 'member';
     protected $fillable = [

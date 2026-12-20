@@ -4,9 +4,10 @@ namespace App\Modules\Expense\Models;
 
 use Auth;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Cache;
 
 class Investment extends Model {
+    use \App\Support\ClearsDashboardCache;
+
 
     protected $table = 'investments';
     protected $fillable = [
@@ -46,14 +47,6 @@ class Investment extends Model {
             if(Auth::check()){
                 $query->updated_by = Auth::user()->id;
             }
-        });
-
-        // Dashboard totals (Total Investment, Net Cash) are cached; refresh them on every change.
-        static::saved(function () {
-            Cache::forget('dashboard_totals');
-        });
-        static::deleted(function () {
-            Cache::forget('dashboard_totals');
         });
     }
 

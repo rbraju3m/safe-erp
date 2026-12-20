@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use App;
 use Auth;
 class Bank extends Model {
+    use \App\Support\ClearsDashboardCache;
+
 
     protected $table = 'bankprofitexpense';
     protected $fillable = [

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use App;
 use Auth;
 class ProfitDistribute extends Model {
+    use \App\Support\ClearsDashboardCache;
+
 
     protected $table = 'profit_distribute';
     protected $fillable = [
