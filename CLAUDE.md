@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Laravel 8 back-office ("Safe Organization" ERP) for tracking members, deposits, expenses, bank profit/expense, investments, files, and galleries. PHP ^7.4|^8.0, MySQL, Blade views. Not an API-first app — most routes render server-side Blade under an authenticated admin dashboard.
+Laravel 8 back-office ("Safe Organization" ERP) for tracking members, deposits, expenses, bank profit/expense, investments, files, and galleries. MySQL, Blade views. `composer.json` says PHP ^7.4|^8.0, but the locked `vendor/` requires **PHP ≥ 8.4.1** (`vendor/composer/platform_check.php`), so run artisan and php-fpm on 8.4+. Not an API-first app — most routes render server-side Blade under an authenticated admin dashboard.
 
 ## Common commands
 
@@ -24,7 +24,9 @@ Frontend (Laravel Mix / webpack):
 - `npm run prod` — production build
 - Entry points: `resources/js/app.js` → `public/js`, `resources/sass/app.scss` → `public/css`
 
-Setup notes: copy `.env-sample` to `.env`, create MySQL DB matching `DB_DATABASE`, and manually create `public/uploads/{bank,expense,file,gallery,investment,member}` if missing — controllers write images there via `intervention/image` at 600×400.
+Setup notes: copy `.env-sample` to `.env`, create MySQL DB matching `DB_DATABASE`, and manually create `public/uploads/{bank,expense,file,gallery,investment,member}` if missing — controllers write images there via `intervention/image` at 600×400. `public/uploads/` is gitignored, so on every machine also add `public/uploads/member/default.png`: it's the avatar fallback the dashboard (`resources/views/backend/admin/index.blade.php`) uses for missing member photos. Make `storage/`, `bootstrap/cache/` and `public/uploads/` writable by the php-fpm user (`www-data`).
+
+Local site: `http://safe.test`, served by nginx (`/etc/nginx/sites-available/safe`, root `public/`, `php8.5-fpm.sock`) with `127.0.0.1 safe.test` in `/etc/hosts` and `APP_URL=http://safe.test` in `.env`.
 
 ## Architecture
 
@@ -47,7 +49,9 @@ app/Modules/{Name}/
 
 To disable specific modules, set `modules.enable` in a `config/modules.php` file (not present by default — all directories under `app/Modules/` load).
 
-Per-module routing convention: `routes/web.php` in each module is a group wrapper that `include`s finer-grained route files (e.g. `bank.php`, `profit-sharing.php`) inside a group defining `middleware => ['web','auth']` and the module's `namespace`. Named routes follow `admin.{module}.{action}` (e.g. `admin.bank.index`). Root `routes/web.php` only registers `Auth::routes()` and `/admin-dashboard` (`HomeController@index`).
+Per-module routing convention: `routes/web.php` in each module is a group wrapper that `include`s finer-grained route files (e.g. `bank.php`, `profit-sharing.php`) inside a group defining `middleware => ['web','auth']` (the Web module uses only `['web']`) and the module's `namespace`.
+
+Each module's `routes/api.php` is intentionally an empty group. The scaffolded `Route::resource(...)` entries were removed because the `api` middleware has no auth, so they exposed controllers (including `destroy`) to anyone without logging in. Do not add routes there; put new routes in the module's `web.php` group. If an API is ever needed, give it `auth:api` (or another auth guard) explicitly. Named routes follow `admin.{module}.{action}` (e.g. `admin.bank.index`). Root `routes/web.php` only registers `Auth::routes()` and `/admin-dashboard` (`HomeController@index`).
 
 ### Soft-delete-by-status pattern
 
@@ -81,4 +85,5 @@ Two `User` classes exist: `app/User.php` (referenced by `config/auth.php`) and `
 - Use `View::make("{Module}::…")` namespaced view references, never raw paths.
 - Route files inside a module must be `include`d from that module's `routes/web.php` group so middleware and namespace apply.
 - Wrap create/update/destroy DB writes in `DB::beginTransaction()` / `commit` / `rollback` and use `Session::flash('message'|'danger', …)` for user feedback — this matches every existing controller.
+- Image fallbacks: an `<img onerror>` that swaps in a default image must start with `this.onerror=null;`. Without it, a missing default makes the browser retry forever and the page never finishes loading.
 - Image uploads: use `Image::make($file)->resize(600, 400)->save(public_path('uploads/{module}/'.$name))`, delete the previous file on update.
