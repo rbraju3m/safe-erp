@@ -85,7 +85,7 @@ The Account module holds `accounts` (Bank / Cash / FDR, each with `opening_balan
 
 ### Dashboard
 
-`HomeController@index` caches aggregate totals (`Cache::remember('dashboard_totals', 300, …)`) — member/deposit/expense/investment/bank sums. When adding new dashboard metrics, add them inside the cached closure or bust the `dashboard_totals` key.
+`HomeController@index` (`?from=&to=` period filter) and the transactions report (`admin.report.transactions`, Account module) read every money figure from `App\Modules\Account\Services\FinanceSummary`. It turns each record into one categorized movement (`FinanceSummary::CATEGORIES`; transfers between accounts are excluded), and builds period summaries (opening + deposits + income − expenses − paid out = closing) and monthly/yearly series from them. Its sum up to today equals `Ledger::netCash()`. Add a new kind of money record to both `FinanceSummary::build()` and `Ledger::sources()`. The movements are cached under `dashboard_totals` (version 3, 300 s), and the `ClearsDashboardCache` trait drops that key on save. Charts use Chart.js 4 from `public/backend/js/chartjs4/`, loaded only on the dashboard. The Chart.js 1.x in `backend.layout.js` is unused.
 
 ## Conventions to preserve when editing
 

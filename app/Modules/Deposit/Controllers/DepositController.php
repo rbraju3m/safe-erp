@@ -279,7 +279,12 @@ class DepositController extends Controller
         $pageTitle = "In-total Deposit For ".$year;
         $ModuleTitle = "Deposit Information ".$year;
 
-        $all_member = Member::where('status','active')
+        // Every active member, plus any other member (inactive, or left this year) who has deposits
+        // in this year, so the rows add up to the All Total.
+        $all_member = Member::where(function ($q) use ($year) {
+                $q->where('status', 'active')
+                  ->orWhereHas('deposits', fn ($d) => $d->where('status', 'active')->where('year', $year));
+            })
             ->with(['deposits' => function($q) use ($year){
                 $q->where('status','active')->where('year',$year);
             }])

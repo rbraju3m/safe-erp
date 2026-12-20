@@ -122,17 +122,18 @@ class Ledger
     }
 
     /**
-     * Balance of every account. balance is null until the account has an opening date.
+     * Balance of every account at the end of $until (default: everything recorded). balance is null
+     * until the account has an opening date, and for an $until before that date.
      * Returns a collection of [account, opening, in, out, balance].
      */
-    public static function balances($includeInactive = false)
+    public static function balances($includeInactive = false, $until = null)
     {
         return Account::when(!$includeInactive, fn ($q) => $q->where('status', 'active'))->orderBy('id')->get()
-            ->map(function (Account $a) {
-                if (!$a->opening_date) {
+            ->map(function (Account $a) use ($until) {
+                if (!$a->opening_date || ($until && $until < $a->opening_date->format('Y-m-d'))) {
                     return ['account' => $a, 'opening' => null, 'in' => null, 'out' => null, 'balance' => null];
                 }
-                $m = self::movements($a->id, $a->opening_date->format('Y-m-d'));
+                $m = self::movements($a->id, $a->opening_date->format('Y-m-d'), $until);
                 $in = round($m->sum('in'), 2);
                 $out = round($m->sum('out'), 2);
                 return [

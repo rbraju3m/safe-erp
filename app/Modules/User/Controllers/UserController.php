@@ -345,7 +345,10 @@ class UserController extends Controller
         $profitArray = [];
         $totalProfit = 0;
 
-        for ($year = 2019; $year <= date("Y"); $year++) {
+        // Cover every year the member has deposits for (including any paid in advance), so the
+        // refund equals exactly the deposits that get marked 'refunded'.
+        $lastYear = max((int) date('Y'), (int) Deposit::where('member_id', $id)->max('year'));
+        for ($year = 2019; $year <= $lastYear; $year++) {
             $deposit = Deposit::where('member_id', $id)
                 ->where('status', 'active')
                 ->where('type', '!=', 'Registration')

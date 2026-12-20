@@ -57,7 +57,7 @@ use App\Modules\Deposit\Models\Deposit;
                                     @foreach($months as $month)
                                         <th @if($month == 'January') style="background: rgb(126, 172, 206);" @endif>{{ $month }}</th>
                                     @endforeach
-                                    <th>Yearly</th>
+                                    <th>Yearly / Other</th>
                                     <th>Total</th>
                                 </tr>
                                 </thead>
@@ -73,13 +73,14 @@ use App\Modules\Deposit\Models\Deposit;
                                         <td>
                                             <img src="{{ URL::to('uploads/member/'.$member->image_link) }}" class="img-circle" style="width:50px;height:50px;" alt="User Image"><br>
                                             {{ $member->name }}<br>{{ '0'.$member->mobile }}
+                                            @if ($member->status !== 'active')<br><span class="label label-default">{{ $member->status }}</span>@endif
                                         </td>
 
                                         {{-- Registration --}}
                                         <td>
                                             @foreach($deposits as $deposit)
                                                 @if($deposit->type == 'Registration' && $deposit->amount > 0)
-                                                    {{ $deposit->amount }}
+                                                    {{ (float) $deposit->amount }}
                                                     @php $MemberTotal += $deposit->amount; @endphp
                                                 @endif
                                             @endforeach
@@ -90,7 +91,7 @@ use App\Modules\Deposit\Models\Deposit;
                                             <td>
                                                 @foreach($deposits as $deposit)
                                                     @if($deposit->month == $month && in_array($deposit->type,['Monthly','Monthly With Due']) && $deposit->amount > 0)
-                                                        {{ $deposit->amount }}
+                                                        {{ (float) $deposit->amount }}
                                                         @php $MemberTotal += $deposit->amount; @endphp
                                                     @endif
                                                 @endforeach
@@ -100,21 +101,21 @@ use App\Modules\Deposit\Models\Deposit;
                                         {{-- Yearly Deposit --}}
                                         <td>
                                             @foreach($deposits as $deposit)
-                                                @if($deposit->type == 'Yearly' && $deposit->amount > 0)
-                                                    {{ $deposit->amount }}
+                                                @if(in_array($deposit->type, ['Yearly', 'Other']) && $deposit->amount > 0)
+                                                    {{ (float) $deposit->amount }}
                                                     @php $MemberTotal += $deposit->amount; @endphp
                                                 @endif
                                             @endforeach
                                         </td>
 
                                         {{-- Member Total --}}
-                                        <td style="background:#04d0ff;font-weight:bold;">{{ $MemberTotal }}</td>
+                                        <td style="background:#04d0ff;font-weight:bold;">{{ number_format($MemberTotal) }}</td>
                                     </tr>
                                 @endforeach
 
                                 <tr>
                                     <td colspan="15" style="font-weight:bold;text-align:center;">All Total</td>
-                                    <td style="background:#db4444;color:#fff;font-weight:bold;font-size:18px;">{{ $Total }}</td>
+                                    <td style="background:#db4444;color:#fff;font-weight:bold;font-size:18px;">{{ number_format($Total) }}</td>
                                 </tr>
                                 </tbody>
                             </table>

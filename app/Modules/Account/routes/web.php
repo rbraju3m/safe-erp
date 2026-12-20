@@ -4,5 +4,6 @@ Route::group(['module' => 'Account', 'middleware' => ['web','auth'], 'namespace'
 
     include 'account.php';
     include 'transfer.php';
+    include 'report.php';
 
 });
