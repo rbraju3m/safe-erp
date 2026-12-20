@@ -74,6 +74,7 @@ class BackfillMemberExits extends Command
             $amount = round((float) $bank->amount, 2);
             $exit = [
                 'total_profit' => $amount * 2,
+                'deduction'    => $amount,
                 'profit_paid'  => $amount,
                 'extra_note'   => '',
             ];
@@ -89,6 +90,9 @@ class BackfillMemberExits extends Command
                 }
                 $exit = [
                     'total_profit' => $known['total_profit'],
+                    // What the society kept is the profit minus what was paid. For #69 the bank
+                    // entry held the member's whole profit (388.85), not the half kept (194.42).
+                    'deduction'    => round($known['total_profit'] - $known['expense_amount'], 2),
                     'profit_paid'  => 0,
                     'extra_note'   => " | Payout {$expense->amount} already recorded as Expense #{$expense->id}, so profit_paid = 0",
                 ];
@@ -101,7 +105,7 @@ class BackfillMemberExits extends Command
         $this->table(
             ['Bank id', 'Name', 'Date', 'Deduction', 'Profit paid (new)', 'Note'],
             array_map(fn ($r) => [
-                $r[0]->id, $r[0]->name, $r[0]->ex_date, number_format($r[1], 2),
+                $r[0]->id, $r[0]->name, $r[0]->ex_date, number_format($r[3]['deduction'], 2),
                 number_format($r[3]['profit_paid'], 2), trim($r[3]['extra_note'], ' |'),
             ], $rows)
         );
@@ -132,7 +136,7 @@ class BackfillMemberExits extends Command
                     'member_name'      => $bank->name,
                     'total_deposit'    => null,
                     'total_profit'     => $exit['total_profit'],
-                    'deduction_amount' => $amount,
+                    'deduction_amount' => $exit['deduction'],
                     'profit_paid'      => $exit['profit_paid'],
                     'registration_fee' => 0,
                     'paid_amount'      => null,

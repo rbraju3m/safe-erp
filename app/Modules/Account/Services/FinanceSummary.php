@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Every money movement of the society as one stream, each tagged with a reporting category, and
  * the dashboard / report figures built from it. Nothing is counted twice: each record becomes
- * exactly one movement (a member exit becomes up to two: profit paid and deposits refunded), and
+ * exactly one movement, except a member exit: profit paid, deposits refunded, and its 50% profit
+ * deduction shown gross (out as part of their profit share, back in as a leave fee, net zero). And
  * transfers between the society's own accounts are left out (they move money, not change it).
  *
  * The sum of every movement up to a date is the overall balance on that date; up to today it
@@ -48,8 +49,8 @@ class FinanceSummary
     {
         // Cached with the dashboard totals: models using ClearsDashboardCache forget this key on save.
         $cached = Cache::get('dashboard_totals');
-        if (!is_array($cached) || ($cached['version'] ?? 0) !== 3) {
-            $cached = ['version' => 3, 'rows' => self::build()];
+        if (!is_array($cached) || ($cached['version'] ?? 0) !== 4) {
+            $cached = ['version' => 4, 'rows' => self::build()];
             Cache::put('dashboard_totals', $cached, 300);
         }
         return collect($cached['rows']);
@@ -107,6 +108,13 @@ class FinanceSummary
         foreach (DB::table('member_exits')->where('status', 'active')->get() as $x) {
             $push($x->exit_date, 'Member Withdrawals', -(float) $x->profit_paid, 'exit', $x->id,
                 "{$x->member_name} - profit paid", $x->account_id);
+            // The 50% of profit a leaving member gives up is shown gross: their full profit share goes
+            // out, and the deducted half comes back as a leave fee. The two cancel, so the balance is
+            // unchanged; profit sharing counts the same deduction as income of the leave year.
+            $push($x->exit_date, 'Member Withdrawals', -(float) $x->deduction_amount, 'exit', $x->id,
+                "{$x->member_name} - 50% of profit, kept as leave fee", $x->account_id);
+            $push($x->exit_date, 'Leave Fees', (float) $x->deduction_amount, 'exit', $x->id,
+                "{$x->member_name} - 50% profit deduction", $x->account_id);
             if ($x->deposits_retained) {
                 $push($x->exit_date, 'Deposit Refunds', -(float) $x->total_deposit, 'exit', $x->id,
                     "{$x->member_name} - deposits refunded", $x->account_id);

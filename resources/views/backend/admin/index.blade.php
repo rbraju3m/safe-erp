@@ -162,7 +162,7 @@
                                 </tr>
 
                                 <tr class="dash-group"><th colspan="2">Income</th></tr>
-                                @foreach (['Bank Interest' => 'Bank profit (interest)', 'Investment Return' => 'Investment returns', 'Other Income' => 'Other income', 'Registration Fees' => 'Registration fees', 'Leave Fees' => 'Leave fees'] as $cat => $label)
+                                @foreach (['Bank Interest' => 'Bank profit (interest)', 'Investment Return' => 'Investment returns', 'Other Income' => 'Other income', 'Registration Fees' => 'Registration fees', 'Leave Fees' => 'Leave fees (fees + 50% profit deduction)'] as $cat => $label)
                                     <tr>
                                         <td class="dash-indent"><a href="{{ $txn(['category' => $cat]) }}">{{ $label }}</a></td>
                                         <td class="text-right">{{ $tk($c[$cat]) }}</td>
@@ -187,7 +187,8 @@
 
                                 <tr class="dash-group"><th colspan="2">Paid out of the fund</th></tr>
                                 <tr>
-                                    <td class="dash-indent"><a href="{{ $txn(['category' => 'Member Withdrawals']) }}">Profit paid to members who left</a></td>
+                                    <td class="dash-indent"><a href="{{ $txn(['category' => 'Member Withdrawals']) }}">Profit share of members who left</a>
+                                        <br><small class="text-muted">paid to them + 50% kept as leave fee</small></td>
                                     <td class="text-right">{{ $tk($c['Member Withdrawals']) }}</td>
                                 </tr>
                                 <tr>
@@ -290,7 +291,7 @@
                             <th class="text-right">Income</th>
                             <th class="text-right">Expenses</th>
                             <th class="text-right">Surplus</th>
-                            <th class="text-right">Paid to leavers</th>
+                            <th class="text-right">Leavers' profit share</th>
                             <th class="text-right">Invested</th>
                             <th class="text-right">Closing balance</th>
                         </tr>
