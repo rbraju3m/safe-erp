@@ -283,7 +283,7 @@
                     <h3 class="box-title">{{ $series['yearly'] ? 'Yearly' : 'Monthly' }} summary</h3>
                 </div>
                 <div class="box-body table-responsive no-padding">
-                    <table class="table table-bordered table-striped table-condensed text-right dash-summary">
+                    <table class="table table-bordered table-striped table-condensed text-right dash-summary table-cards">
                         <thead>
                         <tr>
                             <th class="text-left">{{ $series['yearly'] ? 'Year' : 'Month' }}</th>
@@ -303,14 +303,14 @@
                                 $bucketTo = $series['yearly'] ? $r['key'].'-12-31' : date('Y-m-t', strtotime($r['key'].'-01'));
                             @endphp
                             <tr>
-                                <td class="text-left"><a href="{{ route('admin-dashboard', ['from' => $bucketFrom, 'to' => $bucketTo]) }}">{{ $r['label'] }}</a></td>
-                                <td>{{ $tk($r['deposits']) }}</td>
-                                <td>{{ $tk($r['income']) }}</td>
-                                <td>{{ $tk($r['expense']) }}</td>
-                                <td>{{ $tk($r['income'] - $r['expense']) }}</td>
-                                <td>{{ $tk($r['withdrawals']) }}</td>
-                                <td>{{ $tk($r['investment']) }}</td>
-                                <td><strong>{{ $tk($r['closing']) }}</strong></td>
+                                <td class="text-left card-head"><a href="{{ route('admin-dashboard', ['from' => $bucketFrom, 'to' => $bucketTo]) }}">{{ $r['label'] }}</a></td>
+                                <td data-label="Deposits">{{ $tk($r['deposits']) }}</td>
+                                <td data-label="Income">{{ $tk($r['income']) }}</td>
+                                <td data-label="Expenses">{{ $tk($r['expense']) }}</td>
+                                <td data-label="Surplus">{{ $tk($r['income'] - $r['expense']) }}</td>
+                                <td data-label="Leavers' profit share">{{ $tk($r['withdrawals']) }}</td>
+                                <td data-label="Invested">{{ $tk($r['investment']) }}</td>
+                                <td data-label="Closing balance" class="card-strong"><strong>{{ $tk($r['closing']) }}</strong></td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -392,10 +392,7 @@
             .dash-statement .dash-indent { padding-left: 18px !important; }
             .dash-statement .text-right { white-space: nowrap; }
             .dash-total th, .dash-total td { font-size: 14px; }
-            /* The summary has 8 columns: it scrolls sideways (safe.js adds the swipe note) with the period column pinned. */
-            .dash-summary td, .dash-summary th { font-size: 12px; }
-            .dash-summary tr > :first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #ddd; }
-            .dash-summary tbody tr:nth-of-type(odd) > :first-child { background: #f9f9f9; }
+            /* The summary shows one card per year / month (.table-cards in safe.css); the period links to its own view. */
             /* Tiles: narrower icon, more room for the amount. */
             .dash .info-box { min-height: 70px; }
             .dash .info-box-icon { width: 60px; height: 70px; line-height: 70px; font-size: 30px; }
