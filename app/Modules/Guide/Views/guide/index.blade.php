@@ -55,7 +55,7 @@
             <div class="row">
                 {{-- CONTENTS --}}
                 <div class="col-md-3">
-                    <div class="box box-solid guide-toc">
+                    <div class="box box-solid guide-toc" id="contents">
                         <div class="box-header with-border"><h3 class="box-title">{{ $lang === 'bn' ? 'সূচিপত্র' : 'Contents' }}</h3></div>
                         <div class="box-body no-padding">
                             <ul class="nav nav-pills nav-stacked">
@@ -76,6 +76,8 @@
                 </div>
             </div>
         </section>
+
+        <a href="#contents" class="btn btn-primary guide-top"><i class="fa fa-arrow-up"></i> {{ $lang === 'bn' ? 'সূচিপত্র' : 'Contents' }}</a>
     </div>
 @endsection
 
@@ -92,14 +94,29 @@
         .guide-body h2 { margin-top: 34px; padding-top: 10px; border-top: 1px solid #eee; font-size: 22px; font-weight: 600; }
         .guide-body h3 { margin-top: 24px; font-size: 18px; font-weight: 600; }
         .guide-body h4 { margin-top: 18px; font-weight: 600; }
-        .guide-body [id] { scroll-margin-top: 60px; }
+        .guide-body [id], #contents { scroll-margin-top: 60px; }
         .guide-body table { margin: 10px 0 16px; }
         .guide-body li { margin-bottom: 4px; }
         .guide-lang { position: relative; z-index: 2; }
         @media (min-width: 992px) { .guide-toc { position: sticky; top: 60px; } }
+        /* Back to the contents: phones and tablets only, where the contents are not beside the text. */
+        .guide-top { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 1000;
+                     padding: 10px 14px; border-radius: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+        @media (max-width: 991px) { .guide-top.guide-top-on { display: inline-block; } }
         @media (max-width: 767px) {
+            /* The fixed header is two rows (100px) on phones. */
+            .guide-body [id], #contents { scroll-margin-top: 110px; }
             .guide-body { padding: 5px 5px 20px; font-size: 14px; }
             .guide-body table { white-space: normal; }
         }
     </style>
+    <script>
+        (function () {
+            var btn = document.querySelector('.guide-top'), toc = document.getElementById('contents');
+            if (!btn || !toc) return;
+            var update = function () { btn.classList.toggle('guide-top-on', toc.getBoundingClientRect().bottom < 0); };
+            window.addEventListener('scroll', update, { passive: true });
+            update();
+        })();
+    </script>
 @endpush
