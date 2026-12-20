@@ -23,6 +23,7 @@
 
                 @if(Route::currentRouteName() != 'admin.bank.create' && Auth::user()->type == 'Admin')
                     <a style="margin-left: 3px;font-weight: bold;" href="{{ route('admin.bank.create') }}" class="btn btn-primary waves-effect pull-right">Add Bank Profit/Expense</a>
+                    <a style="margin-left: 3px;font-weight: bold;" href="{{ route('admin.bank.bulk') }}" class="btn btn-info waves-effect pull-right">Add Several</a>
                 @endif
             </ol>
         </section>

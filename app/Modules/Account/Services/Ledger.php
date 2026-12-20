@@ -183,4 +183,57 @@ class Ledger
             2
         );
     }
+
+    /**
+     * Book balance of an account at the end of $date: opening balance plus everything linked to it
+     * after the opening date up to $date. Null when it has no opening balance or $date is before it.
+     */
+    public static function balanceAt(Account $account, $date)
+    {
+        if (!$account->opening_date || $date < $account->opening_date->format('Y-m-d')) {
+            return null;
+        }
+        $m = self::movements($account->id, $account->opening_date->format('Y-m-d'), $date);
+        return round($account->opening_balance + $m->sum('in') - $m->sum('out'), 2);
+    }
+
+    /** [source key => label] of the records that carry an account_id. */
+    public static function sourceLabels()
+    {
+        return array_map(fn ($s) => $s['label'], self::sources());
+    }
+
+    /** Records with no account dated from $from to $to (inclusive), per source: [key => count]. */
+    public static function unlinkedCounts($from, $to)
+    {
+        $out = [];
+        foreach (self::sources() as $key => $s) {
+            $out[$key] = ($s['query'])()->whereNull($s['table'] . '.account_id')
+                ->when($from, fn ($q) => $q->where($s['date'], '>=', $from))
+                ->when($to, fn ($q) => $q->where($s['date'], '<=', $to))
+                ->count();
+        }
+        return $out;
+    }
+
+    /**
+     * Link every record of the given sources that has no account and is dated from $from to $to
+     * to $accountId. Records already linked are never changed. Returns [key => rows updated].
+     */
+    public static function linkUnassigned($accountId, array $keys, $from, $to)
+    {
+        $done = [];
+        foreach (self::sources() as $key => $s) {
+            if (!in_array($key, $keys, true)) {
+                continue;
+            }
+            $ids = ($s['query'])()->whereNull($s['table'] . '.account_id')
+                ->when($from, fn ($q) => $q->where($s['date'], '>=', $from))
+                ->when($to, fn ($q) => $q->where($s['date'], '<=', $to))
+                ->pluck($s['table'] . '.id');
+            $done[$key] = $ids->isEmpty() ? 0 : DB::table($s['table'])->whereIn('id', $ids)->whereNull('account_id')
+                ->update(['account_id' => $accountId, 'updated_by' => auth()->id(), 'updated_at' => now()]);
+        }
+        return $done;
+    }
 }

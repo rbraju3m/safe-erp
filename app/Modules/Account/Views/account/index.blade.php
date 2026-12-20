@@ -47,6 +47,12 @@
                                 <td style="vertical-align: middle;">
                                     <strong>{{ $a->name }}</strong>
                                     @if ($a->status !== 'active')<br><span class="label label-default">inactive</span>@endif
+                                    @if ($check = $lastChecks[$a->id] ?? null)
+                                        <br><small class="{{ abs($check['difference'] ?? 1) < 0.005 ? 'text-green' : 'text-red' }}">
+                                            Statement {{ $check['row']->statement_date->format('d M Y') }}:
+                                            {{ $check['difference'] === null ? 'before opening date' : (abs($check['difference']) < 0.005 ? 'matches' : 'off by '.number_format($check['difference'], 2)) }}
+                                        </small>
+                                    @endif
                                 </td>
                                 <td style="vertical-align: middle;">{{ $a->type }}</td>
                                 <td style="vertical-align: middle;">{{ $a->bank_name }}@if ($a->account_no)<br>{{ $a->account_no }}@endif</td>
@@ -61,6 +67,7 @@
                                 @endif
                                 <td style="vertical-align: middle;">
                                     <a title="Statement" href="{{ route('admin.account.statement', $a->id) }}" class="btn btn-sm btn-info"><i class="fa fa-list"></i></a>
+                                    <a title="Reconcile with a statement" href="{{ route('admin.account.reconcile', $a->id) }}" class="btn btn-sm btn-success"><i class="fa fa-check-square-o"></i></a>
                                     @if (Auth::user()->type == 'Admin')
                                         <a title="Edit" href="{{ route('admin.account.edit', $a->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>
                                         @if ($a->status === 'active')

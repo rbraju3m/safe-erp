@@ -10,6 +10,8 @@ Route::prefix('admin-bank')->name('admin.bank.')->group(function () {
     Route::middleware('admin')->group(function () {
         Route::get('create', 'BankController@create')->name('create');
         Route::post('store', 'BankController@store')->name('store');
+        Route::get('bulk', 'BankController@bulkCreate')->name('bulk');
+        Route::post('bulk', 'BankController@bulkStore')->name('bulk.store');
         Route::get('edit/{id}', 'BankController@edit')->name('edit');
         Route::patch('update/{id}', 'BankController@update')->name('update');
 

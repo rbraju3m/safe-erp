@@ -233,4 +233,113 @@ class BankController extends Controller
         }
     }
 
+
+    /** Several bank entries for one account in one form (typing in months of a bank statement). */
+    public function bulkCreate(Request $request)
+    {
+        $pageTitle = 'Add several bank entries';
+        $ModuleTitle = 'Bank profit / Expense Information';
+        $accountId = old('account_id', $request->query('account_id'));
+        return view('Bank::bank.bulk', compact('pageTitle', 'ModuleTitle', 'accountId'));
+    }
+
+    public function bulkStore(Request $request)
+    {
+        $categoryType = [];
+        foreach (BankRequest::CATEGORIES as $type => $cats) {
+            foreach ($cats as $cat) {
+                $categoryType[$cat] = $type;
+            }
+        }
+
+        // Keep only rows with something typed in; remember their row number for messages.
+        $rows = [];
+        foreach ((array) $request->input('rows', []) as $i => $r) {
+            if (!is_array($r)) {
+                continue;
+            }
+            $r = array_map(fn ($v) => is_string($v) ? trim($v) : $v, $r);
+            if (($r['ex_date'] ?? '') === '' && ($r['amount'] ?? '') === '' && ($r['name'] ?? '') === '') {
+                continue;
+            }
+            $r['amount'] = str_replace([',', ' '], '', (string) ($r['amount'] ?? ''));
+            $rows[(int) $i + 1] = $r;
+        }
+
+        $validator = \Validator::make(
+            ['account_id' => $request->input('account_id'), 'rows' => $rows],
+            [
+                'account_id'        => 'required|integer|exists:accounts,id,status,active',
+                'rows'              => 'required|array|min:1',
+                'rows.*.ex_date'    => 'required|date|before_or_equal:today',
+                'rows.*.category'   => 'required|in:' . implode(',', array_keys($categoryType)),
+                'rows.*.amount'     => 'required|numeric|min:0.01|max:9999999999',
+                'rows.*.name'       => 'nullable|string|max:255',
+                'rows.*.project_id' => 'nullable|required_if:rows.*.category,Investment Return|integer|exists:projects,id',
+            ],
+            [
+                'account_id.required' => 'Choose the account these entries belong to.',
+                'account_id.exists'   => 'Choose an active account.',
+                'rows.required'       => 'Fill in at least one row.',
+                'rows.*.project_id.required_if' => 'Choose the project for :attribute (investment return).',
+            ]
+        );
+        $validator->setAttributeNames(collect($rows)->keys()->flatMap(fn ($n) => [
+            "rows.$n.ex_date" => "row $n date", "rows.$n.category" => "row $n category",
+            "rows.$n.amount" => "row $n amount", "rows.$n.name" => "row $n description", "rows.$n.project_id" => "row $n project",
+        ])->all());
+
+        // The same entry twice (already saved, or twice in this form) is almost always a typing slip.
+        $validator->after(function ($v) use ($rows, $request) {
+            if ($v->errors()->isNotEmpty() || $request->boolean('allow_duplicates')) {
+                return;
+            }
+            $seen = [];
+            foreach ($rows as $n => $r) {
+                $key = $r['ex_date'] . '|' . $r['category'] . '|' . round((float) $r['amount'], 2);
+                $exists = Bank::where('status', 'active')->where('account_id', $request->input('account_id'))
+                    ->where('ex_date', $r['ex_date'])->where('category', $r['category'])
+                    ->where('amount', round((float) $r['amount'], 2))->exists();
+                if ($exists || isset($seen[$key])) {
+                    $v->errors()->add("rows.$n.amount", "Row $n: " . ($exists ? 'this entry is already saved' : "same as row {$seen[$key]}")
+                        . '. Tick "allow duplicates" if it really happened twice.');
+                }
+                $seen[$key] = $seen[$key] ?? $n;
+            }
+        });
+
+        if ($validator->fails()) {
+            return redirect()->route('admin.bank.bulk')->withErrors($validator)->withInput();
+        }
+
+        $account = \App\Modules\Account\Models\Account::find($request->input('account_id'));
+        $now = now();
+        DB::beginTransaction();
+        try {
+            foreach ($rows as $r) {
+                Bank::create([
+                    'account_id'    => $account->id,
+                    'type'          => $categoryType[$r['category']],
+                    'category'      => $r['category'],
+                    'project_id'    => $r['category'] === 'Investment Return' ? ($r['project_id'] ?? null) : null,
+                    'name'          => ($r['name'] ?? '') !== '' ? $r['name'] : $r['category'] . ' (' . $account->name . ')',
+                    'amount'        => round((float) $r['amount'], 2),
+                    'ex_date'       => $r['ex_date'],
+                    'status'        => 'active',
+                    'expense_date'  => $now->format('d-m-Y'),
+                    'expense_day'   => $now->format('l'),
+                    'expense_month' => $now->format('F'),
+                    'expense_year'  => $now->format('Y'),
+                    'expense_time'  => $now->format('h:i:sa'),
+                ]);
+            }
+            DB::commit();
+            Session::flash('message', count($rows) . ' bank entries added to ' . $account->name . '.');
+            return redirect()->route('admin.account.reconcile', $account->id);
+        } catch (\Exception $e) {
+            DB::rollback();
+            Session::flash('danger', 'Error: ' . $e->getMessage());
+            return redirect()->route('admin.bank.bulk')->withInput();
+        }
+    }
 }

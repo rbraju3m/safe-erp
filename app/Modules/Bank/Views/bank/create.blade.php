@@ -34,6 +34,8 @@
 
                         <a style="margin-left: 2px;font-weight: bold;" href=" {{route('admin.bank.create')}} "
                            class="btn btn-primary waves-effect pull-right">Add Bank Profit / EX</a>
+
+                        <a style="margin-left: 2px;font-weight: bold;" href="{{ route('admin.bank.bulk') }}" class="btn btn-info waves-effect pull-right">Add Several</a>
                     @endif
                 @endif
 

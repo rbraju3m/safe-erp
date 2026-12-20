@@ -24,9 +24,16 @@ class AccountController extends Controller
         $totalBalance = round($active->sum('balance'), 2);
         $netCash = Ledger::netCash();
         $unassigned = Ledger::unassigned();
+        // Latest statement balance per account, compared with the book balance on that date.
+        $lastChecks = \App\Modules\Account\Models\AccountReconciliation::orderByDesc('statement_date')->get()
+            ->unique('account_id')
+            ->mapWithKeys(function ($r) {
+                $book = Ledger::balanceAt(Account::find($r->account_id), $r->statement_date->format('Y-m-d'));
+                return [$r->account_id => ['row' => $r, 'difference' => $book === null ? null : round($r->statement_balance - $book, 2)]];
+            });
 
         return view('Account::account.index', compact(
-            'pageTitle', 'ModuleTitle', 'balances', 'allOpeningSet', 'totalBalance', 'netCash', 'unassigned'
+            'pageTitle', 'ModuleTitle', 'balances', 'allOpeningSet', 'totalBalance', 'netCash', 'unassigned', 'lastChecks'
         ));
     }
 
